@@ -1,35 +1,27 @@
-# AeroDesk — Aviation Tools
+# AeroDesk — Aviation Operations Toolkit
 
-A responsive, static website starter for a public aviation tools hub.
+Responsive browser-based aviation tools hub. Static Cloudflare Pages site with a Pages Function for weather reports.
 
-## Included
-- Responsive AeroDesk homepage and tool directory
-- Professional navy aviation-inspired design
-- Live UTC clock with a 24-hour display, UTC date and ISO-style Z timestamp
-- Clock updates every second and uses the browser's system clock rendered explicitly in UTC
-- Mobile navigation
-- No backend, database, build step or dependencies required
+## Seven applications
+1. European NOTAM Library — search workspace; live feed is not enabled until authorised EAD/provider access and credentials are available.
+2. AeroDesk Weather — raw METAR/TAF retrieval by ICAO using NOAA Aviation Weather Center; multi-airport A4 PIC briefing with raw reports only.
+3. Delay Calculator — scheduled versus actual time difference with midnight crossover.
+4. IATA Delay Code Finder — searchable standard-code reference based on EUROCONTROL's public 2019 APDF Annex A. Not a replacement for the current airline-controlled AHM or locally agreed subcodes.
+5. Turnaround Tracker — multiple manual flights and milestone times, held in JavaScript memory only. No localStorage, IndexedDB, cookies, database or server transmission of flight entries. Refresh/close clears all.
+6. Aircraft Database — selected aircraft type starter data, not a complete or authoritative ICAO DOC 8643 database.
+7. GSR Report Writer — formats user-entered facts into a draft; it does not invent or verify operational facts.
 
-## Run locally
-Open `index.html` in a browser. For the most reliable local testing, use a simple static server (for example, VS Code Live Server).
+## Weather integration
+`functions/api/weather.js` proxies requests to NOAA Aviation Weather Center to avoid browser CORS restrictions. Reports are shown as raw provider text. Provider availability and reporting-station coverage apply. The PIC briefing printout includes raw METAR and raw TAF only.
 
-## Deploy to Cloudflare Pages
-1. Create a GitHub repository named `aviation-tools`.
-2. Upload the contents of this folder to the repository root.
-3. In Cloudflare, open **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**.
-4. Select the repository.
-5. Set:
-   - Framework preset: `None`
-   - Build command: leave blank
-   - Build output directory: `.`
-6. Deploy.
+## Explicit limitations
+- NOTAMs are not live until an authorised provider integration is configured. EAD system-to-system access may require an agreement and credentials. EAD Basic is not an operational source.
+- No Windy-style weather map/radar layers are included in this build.
+- Delay code reference reflects a 2019 public EUROCONTROL document. Check the current controlled manual and local subcodes.
+- Aircraft data is a selected starter set. Verify exact variant data against approved aircraft documentation.
 
-Cloudflare Pages will publish the site at a `*.pages.dev` address. Later pushes to the production branch trigger a new deployment.
+## Deploy
+Connect the repository to **Cloudflare Pages** (not a static Workers upload). Framework preset: None; build command blank; output directory `.`. Cloudflare Pages detects the `functions/` folder automatically.
 
-## Add another tool
-Create a folder under `tools/`, for example `tools/delay-calculator/`, and add an `index.html`. Link to it from the homepage directory. Reuse `../../assets/css/style.css` for shared styling.
-
-## UTC clock notes
-- The clock displays UTC only, in 24-hour format, and refreshes every second.
-- It uses the device's system clock and formats the instant with the UTC time zone; it does not display or convert local time.
-- For operationally critical timing, verify device synchronisation and follow approved company systems and procedures. AeroDesk is an independent convenience toolkit, not an operational authority.
+## Privacy and operational use
+The Turnaround Tracker is intentionally session-only. Do not add persistence or network calls for flight entries. AeroDesk is an independent convenience toolkit, not an operational authority; verify information with approved company systems and current official sources.
