@@ -1,88 +1,79 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#081b31">
-  <meta name="description" content="AeroDesk — practical aviation tools for everyday operations.">
-  <title>AeroDesk | Aviation Tools</title>
-  <link rel="icon" href="assets/images/aerodesk-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <script src="assets/js/main.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071421"><meta name="description" content="AeroDesk — aviation operations tools.">
+<title>AeroDesk | Aviation Operations Toolkit</title>
+<link rel="icon" href="assets/images/aerodesk-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css"><script src="assets/js/main.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="AeroDesk home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" fill="none"><path d="M24 4 43 40H5L24 4Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 15v20M14 35h20M18 27h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="10" r="2" fill="currentColor"/></svg>
-      </span>
-      <span class="brand-copy"><strong>AeroDesk</strong><small>AVIATION TOOLS</small></span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav" id="mainNav">
-      <a class="nav-link active" href="./">Overview</a>
-      <a class="nav-link" href="tools/utc-converter/">UTC Clock</a>
-      <a class="nav-link" href="#tool-directory">All tools</a>
-      <a class="nav-link nav-about" href="#about">About</a>
-    </nav>
-    <div class="topbar-status"><span class="status-dot"></span> ONLINE TOOLKIT</div>
-  </header>
+<header class="topbar">
+<a class="brand" href="#home"><span class="brand-mark">✈</span><span><b>AeroDesk</b><small>AVIATION OPERATIONS</small></span></a>
+<nav id="nav"><a href="#home" data-page="home" class="active">Overview</a><a href="#notams" data-page="notams">NOTAMs</a><a href="#weather" data-page="weather">Weather</a><a href="#delay" data-page="delay">Delay calculator</a><a href="#codes" data-page="codes">Delay codes</a><a href="#turnaround" data-page="turnaround">Turnaround</a><a href="#aircraft" data-page="aircraft">Aircraft</a><a href="#gsr" data-page="gsr">GSR writer</a></nav>
+<div class="top-status"><i></i> ONLINE TOOLKIT <strong id="headerUtc">--:--:--Z</strong></div>
+<button id="menu" class="menu" aria-label="Toggle navigation">☰</button>
+</header>
+<main class="shell">
+<section id="home" class="page active">
+<div class="hero"><div><div class="eyebrow">THE AVIATION OPERATIONS TOOLKIT</div><h1>Ground operations.<br><span>Clearer by design.</span></h1><p>A practical collection of aviation tools for everyday operational work. Open a tool, enter what you need, and get straight to the result.</p><div class="hero-actions"><a class="btn primary" href="#turnaround">Open Turnaround Tracker ↗</a><a class="btn ghost" href="#tool-grid">Explore all tools ↓</a></div></div><div class="clock-card"><div class="clock-label">CURRENT UTC <span class="live"><i></i> LIVE</span></div><strong id="heroUtc">--:--:--</strong><span id="heroDate">Loading…</span><div class="clock-foot">24-HOUR FORMAT · UTC ONLY</div></div></div>
+<div class="section-head" id="tool-grid"><div><div class="eyebrow dark">TOOL DIRECTORY</div><h2>Choose your tool</h2></div><span class="subtle">7 APPLICATIONS</span></div>
+<div class="cards">
+<a class="tool-card" href="#notams"><span class="tool-symbol">▤</span><span class="tag amber">DATA ACCESS REQUIRED</span><h3>European NOTAM Library</h3><p>Search and review European aeronautical notices by airport and validity.</p><b>Open library ↗</b></a>
+<a class="tool-card" href="#weather"><span class="tool-symbol">◉</span><span class="tag green">LIVE REPORTS</span><h3>AeroDesk Weather</h3><p>Airport weather reports, raw METAR/TAF and printable PIC briefing.</p><b>Open weather ↗</b></a>
+<a class="tool-card" href="#delay"><span class="tool-symbol">◷</span><span class="tag green">READY</span><h3>Delay Calculator</h3><p>Calculate differences between scheduled and actual operational times.</p><b>Open calculator ↗</b></a>
+<a class="tool-card" href="#codes"><span class="tool-symbol">⌕</span><span class="tag amber">REFERENCE SET</span><h3>IATA Delay Code Finder</h3><p>Search a clearly labelled reference of commonly used delay codes.</p><b>Find a code ↗</b></a>
+<a class="tool-card" href="#turnaround"><span class="tool-symbol">⏱</span><span class="tag green">SESSION ONLY</span><h3>Turnaround Tracker</h3><p>Track milestones for multiple flights in this browser session only.</p><b>Track turnaround ↗</b></a>
+<a class="tool-card" href="#aircraft"><span class="tool-symbol">✈</span><span class="tag amber">REFERENCE DATA</span><h3>Aircraft Database</h3><p>Look up selected aircraft types and key reference specifications.</p><b>Browse aircraft ↗</b></a>
+<a class="tool-card" href="#gsr"><span class="tool-symbol">▧</span><span class="tag green">READY</span><h3>GSR Report Writer</h3><p>Turn operational notes into concise, professional English remarks.</p><b>Write a report ↗</b></a>
+</div>
+<div class="disclaimer"><b>Operational notice</b><span>AeroDesk is an independent convenience toolkit, not an operational authority. Always verify information with approved company systems and official sources.</span></div>
+</section>
 
-  <main>
-    <section class="hero shell">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> THE AVIATION TOOLKIT</div>
-        <h1>Clarity for every<br><span>operation.</span></h1>
-        <p class="hero-lede">A practical collection of quick, accessible tools for aviation professionals and enthusiasts. No installation. Just open and use.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="tools/utc-converter/">Open UTC clock <span aria-hidden="true">↗</span></a>
-          <a class="button button-quiet" href="#tool-directory">Explore tools <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-footnote"><span class="mini-check">✓</span> Free to use <span class="foot-sep">·</span> Browser-based <span class="foot-sep">·</span> Mobile ready</div>
-      </div>
-      <div class="hero-panel" aria-label="AeroDesk dashboard preview">
-        <div class="panel-top"><span>OPERATIONS SNAPSHOT</span><span class="live-pill"><i></i> LIVE UTC</span></div>
-        <div class="panel-clock">
-          <div><small>CURRENT UTC</small><strong id="utcHomeClock">--:--:--</strong><span id="utcHomeDate">Loading date…</span></div>
-          <div class="clock-icon">◷</div>
-        </div>
-        <div class="panel-rule"></div>
-        <div class="panel-metrics">
-          <div><span class="metric-icon">◷</span><small>TIME STANDARD</small><strong>UTC</strong><em>Universal reference</em></div>
-          <div><span class="metric-icon">⌖</span><small>TOOL ACCESS</small><strong>24 / 7</strong><em>Available worldwide</em></div>
-        </div>
-        <div class="panel-bottom"><span class="signal-bars"><i></i><i></i><i></i><i></i></span> SYSTEM READY <span class="panel-bottom-right">AERODESK / 001</span></div>
-      </div>
-      <div class="hero-grid" aria-hidden="true"></div>
-    </section>
+<section id="notams" class="page">
+<div class="page-head"><div class="eyebrow dark">AERONAUTICAL INFORMATION</div><h1>European NOTAM Library</h1><p>Search by ICAO, IATA or airport name. Live European NOTAM feed requires authorised provider access.</p></div>
+<div class="notice warning"><b>Provider connection required</b><p>We have not connected an unauthorised or unofficial feed. EUROCONTROL EAD access for system-to-system use requires the applicable agreement and credentials. EAD Basic is not suitable for operational use. This page does not claim live NOTAM coverage.</p><a href="https://www.eurocontrol.int/service/european-ais-database" target="_blank" rel="noopener">EUROCONTROL EAD information ↗</a></div>
+<div class="panel"><h2>NOTAM search workspace</h2><div class="form-grid"><label>Airport ICAO / IATA / name<input id="notamQuery" placeholder="e.g. LGSA, CHQ, Chania"></label><label>Validity<select id="notamValidity"><option>All</option><option>Currently valid</option><option>Upcoming</option><option>Expired</option></select></label></div><button class="btn primary" id="notamSearch">Search provider status</button><div id="notamResult" class="result-note">Live NOTAM search is unavailable until an authorised data connection is configured.</div></div>
+</section>
 
-    <section class="shell directory-section" id="tool-directory">
-      <div class="section-heading">
-        <div><div class="eyebrow"><span class="eyebrow-line"></span> TOOL DIRECTORY</div><h2>Tools for the task at hand.</h2></div>
-        <span class="section-count">01 — 06 <span>INITIAL COLLECTION</span></span>
-      </div>
-      <div class="tool-grid">
-        <a class="tool-card featured" href="tools/utc-converter/">
-          <div class="tool-card-top"><span class="tool-icon">◷</span><span class="tool-tag available">AVAILABLE NOW</span></div>
-          <h3>UTC Clock</h3><p>Live Coordinated Universal Time in a clear 24-hour display, updated every second.</p>
-          <span class="card-link">Open tool <b>↗</b></span>
-        </a>
-        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⏱</span><span class="tool-tag">IN DEVELOPMENT</span></div><h3>Turnaround Timer</h3><p>Track key turnaround milestones with a clear elapsed-time display.</p><span class="card-link muted">Coming next <b>→</b></span></article>
-        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⌁</span><span class="tool-tag">PLANNED</span></div><h3>Delay Calculator</h3><p>Calculate time differences and compare planned versus actual times.</p><span class="card-link muted">Planned <b>→</b></span></article>
-        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⌖</span><span class="tool-tag">PLANNED</span></div><h3>Airport Lookup</h3><p>Quick reference for airport names, locations and IATA / ICAO codes.</p><span class="card-link muted">Planned <b>→</b></span></article>
-        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">✈</span><span class="tool-tag">PLANNED</span></div><h3>Aircraft Reference</h3><p>Browse a practical aircraft type and designation reference.</p><span class="card-link muted">Planned <b>→</b></span></article>
-        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⇄</span><span class="tool-tag">PLANNED</span></div><h3>Unit Converter</h3><p>Convert common aviation measurements and units in one place.</p><span class="card-link muted">Planned <b>→</b></span></article>
-      </div>
-    </section>
+<section id="weather" class="page">
+<div class="page-head"><div class="eyebrow dark">METEOROLOGICAL INFORMATION</div><h1>AeroDesk Weather</h1><p>Retrieve raw airport METAR and TAF reports from the NOAA Aviation Weather Center.</p></div>
+<div class="weather-grid">
+<div class="panel"><h2>Airport weather</h2><label>ICAO airport code<input id="weatherIcao" maxlength="4" placeholder="e.g. LGSA" autocomplete="off"></label><div class="button-row"><button class="btn primary" id="fetchMetar">Fetch raw METAR</button><button class="btn secondary" id="fetchTaf">Fetch raw TAF</button></div><div id="weatherStatus" class="result-note">Enter a four-letter ICAO code. Reports are shown in their raw provider text.</div><label>Raw METAR<textarea id="metarOutput" rows="4" readonly placeholder="Raw METAR will appear here…"></textarea></label><label>Raw TAF<textarea id="tafOutput" rows="6" readonly placeholder="Raw TAF will appear here…"></textarea></label><small class="muted">Source: NOAA Aviation Weather Center. Availability and update frequency depend on the originating reporting station and provider cache.</small></div>
+<div class="panel"><h2>PIC Weather Briefing</h2><p class="muted">Add departure, destination and alternate airports. The printout includes raw METAR and raw TAF only — no decoded text is generated.</p><div class="inline-field"><input id="briefIcao" maxlength="4" placeholder="ICAO e.g. LGSA"><button class="btn secondary" id="addBrief">Add airport</button></div><div id="briefList" class="brief-list"><span class="muted">No airports added yet.</span></div><button class="btn primary full" id="buildBrief">Fetch reports & prepare A4 briefing</button><div id="briefStatus" class="result-note"></div></div>
+</div>
+</section>
 
-    <section class="shell info-strip" id="about">
-      <div class="info-symbol">✦</div><div><strong>Built to be straightforward.</strong><p>AeroDesk is an independent collection of convenience tools. Always follow your organisation's approved procedures and official operational systems.</p></div>
-      <span class="info-code">AD / TOOLKIT</span>
-    </section>
-  </main>
-  <footer class="footer shell"><a class="footer-brand" href="./">AeroDesk<span>®</span></a><span>Independent aviation utility toolkit</span><span>© <span id="year"></span> AeroDesk</span></footer>
-</body>
-</html>
+<section id="delay" class="page">
+<div class="page-head"><div class="eyebrow dark">TIME CALCULATION</div><h1>Delay Calculator</h1><p>Compare scheduled and actual times. Calculations support UTC and midnight crossover.</p></div>
+<div class="panel narrow"><div class="form-grid"><label>Scheduled time (UTC)<input id="scheduledTime" type="time"></label><label>Actual time (UTC)<input id="actualTime" type="time"></label></div><div class="button-row"><button class="btn primary" id="calculateDelay">Calculate delay</button><button class="btn secondary" id="clearDelay">Clear</button></div><div class="big-result" id="delayResult">—<small>DELAY IN MINUTES</small></div><p class="muted">Positive = late · Negative = early. For times spanning multiple days, select the correct date context before interpreting the result.</p></div>
+</section>
+
+<section id="codes" class="page">
+<div class="page-head"><div class="eyebrow dark">GROUND OPERATIONS REFERENCE</div><h1>IATA Delay Code Finder</h1><p>Search selected common delay-code references by code, category or description.</p></div>
+<div class="notice warning"><b>Reference limitation</b><p>This is a selected convenience reference, not a complete licensed IATA AHM 730/731 publication. Airline and handler subcodes can vary. Confirm the applicable code and subcode against your organisation's current manual.</p></div>
+<div class="panel"><div class="inline-field"><input id="codeSearch" placeholder="Search code or description…"><select id="codeCategory"><option value="">All categories</option><option>Passenger</option><option>Baggage</option><option>Cargo</option><option>Aircraft</option><option>Ramp</option><option>Weather / ATC</option></select></div><div id="codeResults" class="table-wrap"></div></div>
+</section>
+
+<section id="turnaround" class="page">
+<div class="page-head"><div class="eyebrow dark">RAMP OPERATIONS</div><h1>Turnaround Tracker</h1><p>Track milestones manually for one or more flights. Your entries stay only in this open page.</p></div>
+<div class="notice privacy"><b>Session-only privacy</b><p>Flight details and milestones are kept in page memory only. Nothing is saved to browser storage or sent to a server. Refreshing or closing this page clears all flights.</p></div>
+<div class="panel"><h2>Create turnaround</h2><div class="form-grid three"><label>Flight number<input id="flightNo" placeholder="e.g. FR4602"></label><label>Registration<input id="registration" placeholder="e.g. SX-…"></label><label>Aircraft type<input id="aircraftType" placeholder="e.g. A320"></label><label>Stand<input id="stand" placeholder="e.g. 12"></label><label>Destination<input id="destination" placeholder="e.g. ATH"></label><label>Scheduled off-block (UTC)<input id="schedOff" type="time"></label></div><button class="btn primary" id="createFlight">Create flight</button></div>
+<div id="turnaroundList" class="turnaround-list"><div class="empty-state">No active turnarounds. Create a flight above to begin.</div></div>
+</section>
+
+<section id="aircraft" class="page">
+<div class="page-head"><div class="eyebrow dark">AIRCRAFT REFERENCE</div><h1>Aircraft Database</h1><p>Selected aircraft type specifications for quick reference.</p></div>
+<div class="notice warning"><b>Reference data only</b><p>This is a starter dataset, not a complete ICAO DOC 8643 database. Specifications vary by variant, engine, cabin configuration and operator. Verify against approved aircraft documentation.</p></div>
+<div class="panel"><div class="inline-field"><input id="aircraftSearch" placeholder="Search ICAO type, manufacturer or aircraft…"><select id="aircraftClass"><option value="">All aircraft</option><option>Jet</option><option>Turboprop</option></select></div><div id="aircraftResults" class="table-wrap"></div></div>
+</section>
+
+<section id="gsr" class="page">
+<div class="page-head"><div class="eyebrow dark">OPERATIONAL COMMUNICATION</div><h1>GSR Report Writer</h1><p>Structure your facts into a concise, professional ground-operations remark.</p></div>
+<div class="panel narrow"><label>Flight / reference<input id="gsrFlight" placeholder="e.g. FR4602"></label><label>Operational event<textarea id="gsrFacts" rows="5" placeholder="Enter what happened, times, who was informed, and any relevant actions."></textarea></label><label>Style<select id="gsrStyle"><option value="concise">Concise operational remark</option><option value="formal">Formal report</option></select></label><button class="btn primary" id="generateGsr">Generate remark</button><label>Draft output<textarea id="gsrOutput" rows="6" placeholder="Your polished remark will appear here…"></textarea></label><div class="button-row"><button class="btn secondary" id="copyGsr">Copy text</button><button class="btn secondary" id="clearGsr">Clear</button></div><small class="muted">The writer only restructures the facts you provide. Review the result and correct operational terminology before use.</small></div>
+</section>
+</main>
+<footer class="footer"><b>AeroDesk</b><span>Independent aviation utility toolkit</span><span>© <span id="year"></span> AeroDesk</span></footer>
+</body></html>
