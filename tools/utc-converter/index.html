@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081b31">
+  <meta name="description" content="Live UTC clock showing the current Coordinated Universal Time.">
+  <title>UTC Clock | AeroDesk</title>
+  <link rel="icon" href="../../assets/images/aerodesk-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script src="../../assets/js/main.js" defer></script>
+  <script src="../../assets/js/converter.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../" aria-label="AeroDesk home"><span class="brand-mark"><svg viewBox="0 0 48 48" fill="none"><path d="M24 4 43 40H5L24 4Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 15v20M14 35h20M18 27h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="10" r="2" fill="currentColor"/></svg></span><span class="brand-copy"><strong>AeroDesk</strong><small>AVIATION TOOLS</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav"><a class="nav-link" href="../../">Overview</a><a class="nav-link active" href="./">UTC Clock</a><a class="nav-link" href="../../#tool-directory">All tools</a></nav>
+    <div class="topbar-status"><span class="status-dot"></span> ONLINE TOOLKIT</div>
+  </header>
+  <main class="shell tool-page">
+    <div class="breadcrumb"><a href="../../">Home</a><span>/</span><span>Time tools</span><span>/</span><strong>UTC Clock</strong></div>
+    <div class="tool-page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> AVIATION TIME STANDARD</div><h1>UTC Clock</h1><p>Live Coordinated Universal Time, updated every second.</p></div><span class="tool-number">TOOL 001</span></div>
+
+    <section class="utc-clock-card" aria-live="off">
+      <div class="utc-clock-top"><span><i class="utc-live-dot"></i> LIVE TIME</span><span>GLOBAL STANDARD</span></div>
+      <div class="utc-clock-display" id="utcClock">--:--:--</div>
+      <div class="utc-clock-zone">UTC</div>
+      <div class="utc-clock-divider"></div>
+      <div class="utc-clock-date" id="utcDate">Loading date…</div>
+      <div class="utc-clock-bottom"><span>24-HOUR FORMAT</span><span id="utcIso">---- -- -- / --:--:-- Z</span></div>
+    </section>
+    <div class="notice"><span>ⓘ</span><p><strong>Operational note:</strong> This clock displays your device's current system time in UTC. Ensure your device clock is synchronised. For operationally critical timing, always follow approved company systems and procedures.</p></div>
+    <a class="back-link" href="../../">← Back to all tools</a>
+  </main>
+  <footer class="footer shell"><a class="footer-brand" href="../../">AeroDesk<span>®</span></a><span>Independent aviation utility toolkit</span><span>© <span id="year"></span> AeroDesk</span></footer>
+</body>
+</html>

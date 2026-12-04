@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081b31">
+  <meta name="description" content="AeroDesk — practical aviation tools for everyday operations.">
+  <title>AeroDesk | Aviation Tools</title>
+  <link rel="icon" href="assets/images/aerodesk-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="AeroDesk home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><path d="M24 4 43 40H5L24 4Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 15v20M14 35h20M18 27h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="10" r="2" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-copy"><strong>AeroDesk</strong><small>AVIATION TOOLS</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a class="nav-link active" href="./">Overview</a>
+      <a class="nav-link" href="tools/utc-converter/">UTC Clock</a>
+      <a class="nav-link" href="#tool-directory">All tools</a>
+      <a class="nav-link nav-about" href="#about">About</a>
+    </nav>
+    <div class="topbar-status"><span class="status-dot"></span> ONLINE TOOLKIT</div>
+  </header>
+
+  <main>
+    <section class="hero shell">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE AVIATION TOOLKIT</div>
+        <h1>Clarity for every<br><span>operation.</span></h1>
+        <p class="hero-lede">A practical collection of quick, accessible tools for aviation professionals and enthusiasts. No installation. Just open and use.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="tools/utc-converter/">Open UTC clock <span aria-hidden="true">↗</span></a>
+          <a class="button button-quiet" href="#tool-directory">Explore tools <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-footnote"><span class="mini-check">✓</span> Free to use <span class="foot-sep">·</span> Browser-based <span class="foot-sep">·</span> Mobile ready</div>
+      </div>
+      <div class="hero-panel" aria-label="AeroDesk dashboard preview">
+        <div class="panel-top"><span>OPERATIONS SNAPSHOT</span><span class="live-pill"><i></i> LIVE UTC</span></div>
+        <div class="panel-clock">
+          <div><small>CURRENT UTC</small><strong id="utcHomeClock">--:--:--</strong><span id="utcHomeDate">Loading date…</span></div>
+          <div class="clock-icon">◷</div>
+        </div>
+        <div class="panel-rule"></div>
+        <div class="panel-metrics">
+          <div><span class="metric-icon">◷</span><small>TIME STANDARD</small><strong>UTC</strong><em>Universal reference</em></div>
+          <div><span class="metric-icon">⌖</span><small>TOOL ACCESS</small><strong>24 / 7</strong><em>Available worldwide</em></div>
+        </div>
+        <div class="panel-bottom"><span class="signal-bars"><i></i><i></i><i></i><i></i></span> SYSTEM READY <span class="panel-bottom-right">AERODESK / 001</span></div>
+      </div>
+      <div class="hero-grid" aria-hidden="true"></div>
+    </section>
+
+    <section class="shell directory-section" id="tool-directory">
+      <div class="section-heading">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> TOOL DIRECTORY</div><h2>Tools for the task at hand.</h2></div>
+        <span class="section-count">01 — 06 <span>INITIAL COLLECTION</span></span>
+      </div>
+      <div class="tool-grid">
+        <a class="tool-card featured" href="tools/utc-converter/">
+          <div class="tool-card-top"><span class="tool-icon">◷</span><span class="tool-tag available">AVAILABLE NOW</span></div>
+          <h3>UTC Clock</h3><p>Live Coordinated Universal Time in a clear 24-hour display, updated every second.</p>
+          <span class="card-link">Open tool <b>↗</b></span>
+        </a>
+        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⏱</span><span class="tool-tag">IN DEVELOPMENT</span></div><h3>Turnaround Timer</h3><p>Track key turnaround milestones with a clear elapsed-time display.</p><span class="card-link muted">Coming next <b>→</b></span></article>
+        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⌁</span><span class="tool-tag">PLANNED</span></div><h3>Delay Calculator</h3><p>Calculate time differences and compare planned versus actual times.</p><span class="card-link muted">Planned <b>→</b></span></article>
+        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⌖</span><span class="tool-tag">PLANNED</span></div><h3>Airport Lookup</h3><p>Quick reference for airport names, locations and IATA / ICAO codes.</p><span class="card-link muted">Planned <b>→</b></span></article>
+        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">✈</span><span class="tool-tag">PLANNED</span></div><h3>Aircraft Reference</h3><p>Browse a practical aircraft type and designation reference.</p><span class="card-link muted">Planned <b>→</b></span></article>
+        <article class="tool-card coming"><div class="tool-card-top"><span class="tool-icon">⇄</span><span class="tool-tag">PLANNED</span></div><h3>Unit Converter</h3><p>Convert common aviation measurements and units in one place.</p><span class="card-link muted">Planned <b>→</b></span></article>
+      </div>
+    </section>
+
+    <section class="shell info-strip" id="about">
+      <div class="info-symbol">✦</div><div><strong>Built to be straightforward.</strong><p>AeroDesk is an independent collection of convenience tools. Always follow your organisation's approved procedures and official operational systems.</p></div>
+      <span class="info-code">AD / TOOLKIT</span>
+    </section>
+  </main>
+  <footer class="footer shell"><a class="footer-brand" href="./">AeroDesk<span>®</span></a><span>Independent aviation utility toolkit</span><span>© <span id="year"></span> AeroDesk</span></footer>
+</body>
+</html>
