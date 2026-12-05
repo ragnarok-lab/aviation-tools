@@ -127,15 +127,16 @@ async function loadWeatherGrid(){
   if(status)status.textContent='Weather graphics loaded · '+gridWeather.length+' forecast points · cached by AeroDesk';
  }catch(e){gridWeather=[];if(status)status.textContent='Weather graphics unavailable: '+(e?.message||'unknown error');}
 }
+const majorAirports=new Set('EGLL LFPG EDDF EHAM LEMD LEBL LIRF LTFM LTBA LGAV LGTS EIDW LPPT LPPR LSZH LOWW ESSA EKCH ENGM EPWA LKPR LROP LBSF LWSK LYBE LTAI LCLK LMML'.split(' '));
+ const regionalAirports=new Set('EGKK EGCC EGSS EGBB EGPH EGPF EGNM EGNT EGPD EGGD EGGP EGGW EGNX EBBR EBCI EDDB EDDM EDDL EDDH EDDK EDDV EDDP EDDS EDDW EDDN EDDC EFHK EETN EVRA EYVI LCPH LGIR LGKR LGSA LGSR LGMK LGMT LGPA LGPZ LGRX LGSK LGSM LGBL LGAL LBWN LBBG LTBS LTFE LTBJ LTFJ LTAC LTAN LTBR LTBH LTDB LTFC LTFD LTFG LZIB LZKZ LQSA LQMO LQTZ LYPG LYTV LWOH ENBR ENVA ENZV ENBO ESNZ ESGG ESMS'.split(' '));
+ function airportTier(code){return majorAirports.has(code)?'large':regionalAirports.has(code)?'medium':'small'}
+ function airportGraphicSize(code){return airportTier(code)==='large'?22:airportTier(code)==='medium'?15:10}
+
 function initWeatherMap(){
  if(weatherMap||!$('weatherMap')||!window.L)return;
  weatherMap=L.map('weatherMap',{zoomControl:true}).setView([49.2,15.2],4);
  streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(weatherMap);
  satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery © Esri'});
- const majorAirports=new Set('EGLL LFPG EDDF EHAM LEMD LEBL LIRF LTFM LTBA LGAV LGTS EIDW LPPT LPPR LSZH LOWW ESSA EKCH ENGM EPWA LKPR LROP LBSF LWSK LYBE LTAI LCLK LMML'.split(' '));
- const regionalAirports=new Set('EGKK EGCC EGSS EGBB EGPH EGPF EGNM EGNT EGPD EGGD EGGP EGGW EGNX EBBR EBCI EDDB EDDM EDDL EDDH EDDK EDDV EDDP EDDS EDDW EDDN EDDC EFHK EETN EVRA EYVI LCPH LGIR LGKR LGSA LGSR LGMK LGMT LGPA LGPZ LGRX LGSK LGSM LGBL LGAL LBWN LBBG LTBS LTFE LTBJ LTFJ LTAC LTAN LTBR LTBH LTDB LTFC LTFD LTFG LZIB LZKZ LQSA LQMO LQTZ LYPG LYTV LWOH ENBR ENVA ENZV ENBO ESNZ ESGG ESMS'.split(' '));
- function airportTier(code){return majorAirports.has(code)?'large':regionalAirports.has(code)?'medium':'small'}
- function airportGraphicSize(code){return airportTier(code)==='large'?22:airportTier(code)==='medium'?15:10}
  weatherStations.forEach(st=>{const tier=airportTier(st[0]);const size=tier==='large'?12:tier==='medium'?9:6;const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot airport-dot--'+tier+'"></span>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.bindTooltip(st[0]);m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
  $('weatherMap').style.background='#d8e2e8';
  loadRadarFrames();loadWeatherGrid();
