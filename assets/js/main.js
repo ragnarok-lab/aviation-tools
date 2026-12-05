@@ -13,7 +13,7 @@ const aircraft=[['A320','Airbus','A320 family','Jet','37.57 m','150–180'],['A2
 function polishGsrText(raw,style){
  let s=raw.replace(/\s+/g,' ').replace(/\s+([,.])/g,'$1').trim();
  const phrases=[
-  [/το πλήρωμα καμπίνας καθυστέρησε μέχρι (\\d{3,4}Z?) λόγω μεγάλης παραμονής στο έδαφος/giu,'cabin crew boarding delayed until $1 due to extended ground time'],
+  [/το πλήρωμα καμπίνας καθυστέρησε μέχρι (\d{3,4}Z?) λόγω μεγάλης παραμονής στο έδαφος/giu,'cabin crew boarding delayed until $1 due to extended ground time'],
   [/το πλήρωμα καμπίνας/giu,'cabin crew'],[/πλήρωμα καμπίνας/giu,'cabin crew'],[/το πλήρωμα/giu,'crew'],[/πλήρωμα/giu,'crew'],
   [/καθυστέρηση επιβίβασης/giu,'boarding delay'],[/επιβίβαση/giu,'boarding'],
   [/λόγω μεγάλης παραμονής στο έδαφος/giu,'due to extended ground time'],
