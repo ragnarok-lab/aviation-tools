@@ -21,8 +21,9 @@ function resizeWeatherCanvas(){
 }
 function getGridValue(lat,lon,key,h){
  const fy=(lat-28)/8,fx=(lon+12)/8,y0=Math.floor(fy),x0=Math.floor(fx),y1=y0+1,x1=x0+1;
- if(y0<0||x0<0||y1>3||x1>5)return null;
- const at=(y,x)=>gridWeather[y*25+x]?.values?.[key]?.[h],q00=at(y0,x0),q10=at(y0,x1),q01=at(y1,x0),q11=at(y1,x1);
+ // Grid is 5 rows x 7 columns (latitudes 28..60, longitudes -12..36).
+ if(y0<0||x0<0||y1>4||x1>6)return null;
+ const at=(y,x)=>gridWeather[y*7+x]?.values?.[key]?.[h],q00=at(y0,x0),q10=at(y0,x1),q01=at(y1,x0),q11=at(y1,x1);
  if([q00,q10,q01,q11].some(v=>v==null))return null;const tx=fx-x0,ty=fy-y0;
  return q00*(1-tx)*(1-ty)+q10*tx*(1-ty)+q01*(1-tx)*ty+q11*tx*ty;
 }
@@ -113,7 +114,7 @@ function startWindAnimation(){
 }
 async function loadWeatherGrid(){
  buildWeatherGrid();
- const cacheKey='aerodesk-weather-grid-v3',cacheMaxAge=30*60*1000,status=$('mapStatus');
+ const cacheKey='aerodesk-weather-grid-v4',cacheMaxAge=30*60*1000,status=$('mapStatus');
  try{
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Date.now()-cached.savedAt<cacheMaxAge&&Array.isArray(cached.data)&&cached.data.length===gridPoints.length){gridWeather=cached.data;ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();if(status)status.textContent='Weather graphics loaded · cached forecast · refreshes every 30 min';return}}catch(_){}
   if(status)status.textContent='Loading European forecast grid…';
