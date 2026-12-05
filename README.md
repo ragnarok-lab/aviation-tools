@@ -21,7 +21,7 @@ Responsive browser-based aviation tools hub. Static Cloudflare Pages site with a
 - Aircraft data is a selected starter set. Verify exact variant data against approved aircraft documentation.
 
 ## Deploy
-Connect the repository to **Cloudflare Pages** (not a static Workers upload). Framework preset: None; build command blank; output directory `.`. Cloudflare Pages detects the `functions/` folder automatically.
+Connect the repository to **Cloudflare Pages** (not a static Workers upload). Framework preset: None; build command blank; output directory `.`. Cloudflare Pages detects the `functions/` folder automatically. In the Cloudflare Pages project settings, set the **Deploy command to blank/None** and remove `npx wrangler deploy`; Pages performs the deployment itself and publishes the root static assets together with Pages Functions.
 
 ## Privacy and operational use
 The Turnaround Tracker is intentionally session-only. Do not add persistence or network calls for flight entries. AeroDesk is an independent convenience toolkit, not an operational authority; verify information with approved company systems and current official sources.
