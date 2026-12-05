@@ -13,7 +13,7 @@ function ensureWeatherCanvas(){
  const container=weatherMap.getContainer();
  if(getComputedStyle(container).position==='static')container.style.position='relative';
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
- Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'399'});
+ Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'450'});
  container.appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
  const redraw=()=>{resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind'&&gridWeather.length)startWindAnimation()};
  weatherMap.on('moveend zoomend resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
