@@ -4,7 +4,7 @@ let weatherMap=null,weatherMarkers=[],windMarkers=[],radarLayer=null,satelliteLa
 let gridWeather=[],gridPoints=[],weatherCanvas=null,weatherCtx=null;
 function buildWeatherGrid(){
  // A 4-degree grid keeps the public forecast request small and reliable; values are interpolated between points.
- gridPoints=[];for(let lat=24;lat<=64;lat+=8)for(let lon=-12;lon<=44;lon+=8)gridPoints.push([lat,lon]);
+ gridPoints=[];for(let lat=24;lat<=72;lat+=8)for(let lon=-12;lon<=44;lon+=8)gridPoints.push([lat,lon]);
 }
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
