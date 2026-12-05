@@ -151,7 +151,7 @@ function updateWeatherOverlay(){
 async function loadRadarFrames(){
  try{const r=await fetch('https://api.rainviewer.com/public/weather-maps.json');if(!r.ok)throw new Error('Radar feed unavailable');const d=await r.json();radarFrames=d.radar?.past||[];if(!radarFrames.length)throw new Error('No recent radar frames');const frame=radarFrames[radarFrames.length-1];const url=d.host+frame.path+'/256/{z}/{x}/{y}/2/1_0.png';radarLayer=L.tileLayer(url,{opacity:.62,maxZoom:7,attribution:'Weather radar © RainViewer'});if(weatherMapLayer==='radar'&&weatherMap&&!weatherMap.hasLayer(radarLayer))radarLayer.addTo(weatherMap);$('mapStatus').textContent='Radar frame '+new Date(frame.time*1000).toISOString().slice(11,16)+' UTC · RainViewer';}catch(e){$('mapStatus').textContent='Radar unavailable: '+e.message;}}
 function setWeatherMapLayer(layer){
- weatherMapLayer=layer;document.querySelectorAll('[data-map-layer]').forEach(b=>b.classList.toggle('active',b.dataset.mapLayer===layer));
+ weatherMapLayer=layer;document.querySelectorAll('[data-map-layer]').forEach(b=>b.classList.toggle('active',b.dataset.mapLayer===layer));document.querySelectorAll('[data-key-layer]').forEach(k=>k.classList.toggle('active',k.dataset.keyLayer===layer));
  if(!weatherMap)return;
  if(radarLayer&&weatherMap.hasLayer(radarLayer))weatherMap.removeLayer(radarLayer);
  if(weatherMap.hasLayer(satelliteLayer))weatherMap.removeLayer(satelliteLayer);
