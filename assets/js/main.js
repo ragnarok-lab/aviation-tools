@@ -8,9 +8,15 @@ function buildWeatherGrid(){
 }
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
+ // Dedicated Leaflet pane: above map tiles, below airport markers and popups.
+ if(!weatherMap.getPane('weatherAnimationPane')){
+  const pane=weatherMap.createPane('weatherAnimationPane');
+  pane.style.zIndex='450';
+  pane.style.pointerEvents='none';
+ }
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
- Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'350'});
- weatherMap.getContainer().style.position='relative';weatherMap.getContainer().appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
+ Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'1'});
+ weatherMap.getPane('weatherAnimationPane').appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
  const redraw=()=>{resizeWeatherCanvas();drawWeatherField()};weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
 }
 function resizeWeatherCanvas(){
@@ -153,7 +159,7 @@ function showStationPopup(marker,st){
  const direction=v.direction==null?'—':Math.round(Number(v.direction))+'°';
  marker.setPopupContent(
   '<div class="weather-popup">'+
-   '<div class="weather-popup-head"><div><strong>'+st[0]+'</strong><span>'+st[1]+'</span></div><span class="weather-popup-hour">+'+h+'h UTC</span></div>'+
+   '<div class="weather-popup-head"><div><strong>'+st[0]+'</strong><span>'+st[1]+'</span></div><span class="weather-popup-hour">'+(h===0?'NOW':'+'+h+'h UTC')+'</span></div>'+
    '<div class="weather-popup-main"><strong>'+fmt(v.temperature,1)+'°C</strong><span>Temperature</span></div>'+
    '<div class="weather-popup-grid">'+
     '<div><span>WIND</span><strong>'+fmt(v.wind)+' kt</strong></div>'+
