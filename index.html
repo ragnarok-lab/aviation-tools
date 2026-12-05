@@ -7,7 +7,7 @@
 <link rel="icon" href="assets/images/aerodesk-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css"><script src="assets/js/main.js" defer></script>
+<link rel="stylesheet" href="assets/css/style.css">\n<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="assets/js/main.js" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -39,6 +39,23 @@
 
 <section id="weather" class="page">
 <div class="page-head"><div class="eyebrow dark">METEOROLOGICAL INFORMATION</div><h1>AeroDesk Weather</h1><p>Retrieve raw airport METAR and TAF reports from the NOAA Aviation Weather Center.</p></div>
+<div class="weather-map-panel panel">
+ <div class="map-toolbar">
+  <div><h2>Europe live weather map</h2><p class="muted">Forecast overlays from Open-Meteo · Radar imagery by RainViewer</p></div>
+  <div class="map-controls">
+   <button class="small-btn active" data-map-layer="wind">Wind</button>
+   <button class="small-btn" data-map-layer="temperature">Temperature</button>
+   <button class="small-btn" data-map-layer="cloud">Cloud cover</button>
+   <button class="small-btn" data-map-layer="radar">Radar</button>
+   <button class="small-btn" data-map-layer="satellite">Satellite</button>
+   <button class="small-btn" data-map-layer="base">Street map</button>
+  </div>
+ </div>
+ <div id="weatherMap" role="application" aria-label="Interactive European weather map"></div>
+ <div class="map-footer"><label>Forecast hour <input id="weatherHour" type="range" min="0" max="24" value="0" step="1"></label><strong id="weatherHourLabel">Now</strong><span id="mapStatus" class="muted">Loading European weather…</span></div>
+ <div class="map-legend" id="mapLegend">Wind arrows show forecast direction. Airport markers show current model conditions.</div>
+ <small class="muted">Model forecasts are not official METAR observations. Radar coverage varies by region. Satellite imagery © Esri; map © OpenStreetMap contributors. Weather forecast: Open-Meteo. Radar: RainViewer.</small>
+</div>
 <div class="weather-grid">
 <div class="panel"><h2>Airport weather</h2><label>ICAO airport code<input id="weatherIcao" maxlength="4" placeholder="e.g. LGSA" autocomplete="off"></label><div class="button-row"><button class="btn primary" id="fetchMetar">Fetch raw METAR</button><button class="btn secondary" id="fetchTaf">Fetch raw TAF</button></div><div id="weatherStatus" class="result-note">Enter a four-letter ICAO code. Reports are shown in their raw provider text.</div><label>Raw METAR<textarea id="metarOutput" rows="4" readonly placeholder="Raw METAR will appear here…"></textarea></label><label>Raw TAF<textarea id="tafOutput" rows="6" readonly placeholder="Raw TAF will appear here…"></textarea></label><small class="muted">Source: NOAA Aviation Weather Center. Availability and update frequency depend on the originating reporting station and provider cache.</small></div>
 <div class="panel"><h2>PIC Weather Briefing</h2><p class="muted">Add departure, destination and alternate airports. The printout includes raw METAR and raw TAF only — no decoded text is generated.</p><div class="inline-field"><input id="briefIcao" maxlength="4" placeholder="ICAO e.g. LGSA"><button class="btn secondary" id="addBrief">Add airport</button></div><div id="briefList" class="brief-list"><span class="muted">No airports added yet.</span></div><button class="btn primary full" id="buildBrief">Fetch reports & prepare A4 briefing</button><div id="briefStatus" class="result-note"></div></div>
