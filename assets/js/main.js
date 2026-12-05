@@ -1,4 +1,64 @@
-const $=id=>document.getElementById(id);const pages=[...document.querySelectorAll('.page')];function route(){const id=(location.hash||'#home').slice(1);const page=pages.find(p=>p.id===id)||$('home');pages.forEach(p=>p.classList.toggle('active',p===page));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===id));const target=$(id);if(target&&target!==page){setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),0)}else window.scrollTo(0,0)}window.addEventListener('hashchange',route);route();$('menu').onclick=()=>$('nav').classList.toggle('open');$('year').textContent=new Date().getFullYear();function utc(){const d=new Date();const t=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);$('headerUtc').textContent=t+'Z';$('heroUtc').textContent=t;$('heroDate').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d)}utc();setInterval(utc,1000);
+const $=id=>document.getElementById(id);const pages=[...document.querySelectorAll('.page')];function route(){const id=(location.hash||'#home').slice(1);const page=pages.find(p=>p.id===id)||$('home');pages.forEach(p=>p.classList.toggle('active',p===page));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===id));const target=$(id);if(target&&target!==page){setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),0)}else window.scrollTo(0,0)}if(id==='weather'){setTimeout(()=>{initWeatherMap();weatherMap?.invalidateSize()},120)}window.addEventListener('hashchange',route);route();$('menu').onclick=()=>$('nav').classList.toggle('open');$('year').textContent=new Date().getFullYear();function utc(){const d=new Date();const t=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(d);$('headerUtc').textContent=t+'Z';$('heroUtc').textContent=t;$('heroDate').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d)}utc();setInterval(utc,1000);
+const weatherStations=[
+ ['EGLL','London Heathrow',51.47,-0.4543],['EGKK','London Gatwick',51.1537,-0.1821],['EIDW','Dublin',53.4213,-6.2701],['LFPG','Paris CDG',49.0097,2.5479],['LFPO','Paris Orly',48.7262,2.3652],['EBBR','Brussels',50.9014,4.4844],['EHAM','Amsterdam',52.3105,4.7683],['EDDF','Frankfurt',50.0379,8.5622],['EDDM','Munich',48.3538,11.7861],['EDDH','Hamburg',53.6304,9.9882],['LSZH','Zurich',47.4581,8.5555],['LOWW','Vienna',48.1103,16.5697],['LKPR','Prague',50.1008,14.26],['EPWA','Warsaw',52.1657,20.9671],['EKCH','Copenhagen',55.6181,12.656],['ENGM','Oslo',60.1939,11.1004],['ESSA','Stockholm',59.6519,17.9186],['EFHK','Helsinki',60.3172,24.9633],['LEMD','Madrid',40.4983,-3.5676],['LEBL','Barcelona',41.2974,2.0833],['LPPT','Lisbon',38.7742,-9.1342],['LIRF','Rome Fiumicino',41.8003,12.2389],['LIMC','Milan Malpensa',45.6306,8.7281],['LGAV','Athens',37.9364,23.9445],['LGSA','Chania',35.5317,24.1497],['LCLK','Larnaca',34.8751,33.6249],['LTBA','Istanbul',40.9769,28.8146],['LTFM','Istanbul Airport',41.2753,28.7519],['LPPR','Porto',41.2481,-8.6814],['LROP','Bucharest',44.5711,26.085]
+];
+let weatherMap=null,weatherMarkers=[],windMarkers=[],radarLayer=null,satelliteLayer=null,streetLayer=null,weatherData=[],weatherMapLayer='wind',radarFrames=[];
+function initWeatherMap(){
+ if(weatherMap||!$('weatherMap')||!window.L)return;
+ weatherMap=L.map('weatherMap',{zoomControl:true}).setView([49.2,15.2],4);
+ streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(weatherMap);
+ satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery © Esri'});
+ weatherStations.forEach(st=>{const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot"></span>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
+ $('weatherMap').style.background='#d8e2e8';
+ loadEuropeanWeather();loadRadarFrames();
+}
+function weatherTimeIndex(){return Math.max(0,Math.min(24,Number($('weatherHour')?.value||0)))}
+function showStationPopup(marker,st){
+ const ix=weatherStations.findIndex(x=>x[0]===st[0]),d=weatherData[ix];if(!d){marker.setPopupContent('<b>'+st[0]+'</b><br>Forecast data unavailable.');return}
+ const h=weatherTimeIndex(),hourly=d.hourly||{},at=k=>hourly[k]?.[h]??'—';
+ marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br><span class="weather-value">'+at('temperature_2m')+' °C</span> · Wind '+at('wind_speed_10m')+' km/h<br>Direction '+at('wind_direction_10m')+'° · Gust '+at('wind_gusts_10m')+' km/h<br>Cloud '+at('cloud_cover')+'% · Rain '+at('precipitation')+' mm<br>MSL pressure '+at('pressure_msl')+' hPa<br><small>Open-Meteo model · '+(hourly.time?.[h]||'')+' UTC</small>');
+}
+async function loadEuropeanWeather(){
+ const status=$('mapStatus');try{
+  const lat=weatherStations.map(x=>x[2]).join(','),lon=weatherStations.map(x=>x[3]).join(',');
+  const vars='temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current='+vars+'&hourly='+vars+'&forecast_days=2&timezone=UTC&wind_speed_unit=kn';
+  const response=await fetch(url);if(!response.ok)throw new Error('Weather forecast service returned '+response.status);
+  const payload=await response.json();weatherData=Array.isArray(payload)?payload:[payload];updateWeatherOverlay();
+  const stamp=weatherData[0]?.current?.time||'';
+  status.textContent='Model updated '+stamp.replace('T',' ')+' UTC · '+weatherData.length+' European airports';
+ }catch(e){status.textContent='Forecast unavailable: '+e.message;}}
+function updateWeatherOverlay(){
+ const h=weatherTimeIndex();$('weatherHourLabel').textContent=h===0?'Now':'+'+h+' h';
+ weatherMarkers.forEach(({marker,station},i)=>{const d=weatherData[i];if(!d)return;const v=d.hourly||{},temp=v.temperature_2m?.[h],cloud=v.cloud_cover?.[h],wind=v.wind_speed_10m?.[h],dir=v.wind_direction_10m?.[h];
+ let color='#58b7d8',label='';
+ if(weatherMapLayer==='temperature'){color=temp<0?'#77a8ed':temp<10?'#69c8d9':temp<20?'#e4c66d':'#e58c58';label=temp+'°'}
+ else if(weatherMapLayer==='cloud'){color=cloud>75?'#8b9eae':cloud>40?'#6c9eb5':'#e2c87b';label=cloud+'%'}
+ else {color=wind>25?'#e28d6d':wind>12?'#e4c56f':'#68cba5';label=wind+' kt'}
+ marker.setIcon(L.divIcon({className:'',html:'<span class="airport-dot" style="background:'+color+';width:14px;height:14px;display:block"></span>',iconSize:[16,16],iconAnchor:[8,8]}));
+ marker.setTooltipContent(station[0]+' · '+label);
+ if(marker.isPopupOpen())showStationPopup(marker,station);
+ });
+ windMarkers.forEach(m=>weatherMap.removeLayer(m));windMarkers=[];
+ if(weatherMapLayer==='wind')weatherStations.forEach((st,i)=>{const d=weatherData[i],v=d?.hourly;if(!v)return;const dir=v.wind_direction_10m?.[h],spd=v.wind_speed_10m?.[h];if(dir==null)return;const icon=L.divIcon({className:'',html:'<span class="wind-arrow" style="display:block;transform:rotate('+((dir+180)%360)+'deg)">➤</span>',iconSize:[22,22],iconAnchor:[11,11]});windMarkers.push(L.marker([st[2],st[3]],{icon,interactive:false}).addTo(weatherMap));});
+ $('mapLegend').textContent=weatherMapLayer==='wind'?'Wind arrows show forecast flow direction; airport labels show wind speed in knots. Click an airport for full conditions.':weatherMapLayer==='temperature'?'Airport markers are coloured by forecast 2 m temperature. Click an airport for details.':weatherMapLayer==='cloud'?'Airport markers are coloured by total cloud cover. Click an airport for details.':weatherMapLayer==='radar'?'Radar reflectivity mosaic from RainViewer. Coverage varies and radar is not a forecast.':weatherMapLayer==='satellite'?'Satellite imagery base map. Weather model airport markers remain available.':'Street map with European airport weather markers.';
+}
+async function loadRadarFrames(){
+ try{const r=await fetch('https://api.rainviewer.com/public/weather-maps.json');if(!r.ok)throw new Error('Radar feed unavailable');const d=await r.json();radarFrames=d.radar?.past||[];if(!radarFrames.length)throw new Error('No recent radar frames');const frame=radarFrames[radarFrames.length-1];const url=d.host+frame.path+'/256/{z}/{x}/{y}/2/1_0.png';radarLayer=L.tileLayer(url,{opacity:.62,maxZoom:7,attribution:'Weather radar © RainViewer'});$('mapStatus').textContent='Radar frame '+new Date(frame.time*1000).toISOString().slice(11,16)+' UTC · RainViewer';}catch(e){$('mapStatus').textContent='Radar unavailable: '+e.message;}}
+function setWeatherMapLayer(layer){
+ weatherMapLayer=layer;document.querySelectorAll('[data-map-layer]').forEach(b=>b.classList.toggle('active',b.dataset.mapLayer===layer));
+ if(!weatherMap)return;
+ if(weatherMap.hasLayer(radarLayer))weatherMap.removeLayer(radarLayer);
+ if(weatherMap.hasLayer(satelliteLayer))weatherMap.removeLayer(satelliteLayer);
+ if(weatherMap.hasLayer(streetLayer))weatherMap.removeLayer(streetLayer);
+ if(layer==='radar'){streetLayer.addTo(weatherMap);if(radarLayer)radarLayer.addTo(weatherMap);}
+ else if(layer==='satellite')satelliteLayer.addTo(weatherMap);
+ else streetLayer.addTo(weatherMap);
+ updateWeatherOverlay();
+}
+document.querySelectorAll('[data-map-layer]').forEach(b=>b.addEventListener('click',()=>setWeatherMapLayer(b.dataset.mapLayer)));
+$('weatherHour')?.addEventListener('input',updateWeatherOverlay);
+
 $('notamSearch').onclick=()=>{$('notamResult').textContent='No live NOTAM provider is configured. No NOTAM data has been retrieved.'};
 async function weather(type,icao){const r=await fetch('/api/weather?type='+type+'&icao='+encodeURIComponent(icao));const j=await r.json();if(!r.ok)throw new Error(j.error||'Weather request failed');return j}
 async function fetchReport(type){const icao=$('weatherIcao').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(icao)){$('weatherStatus').textContent='Enter a valid four-letter ICAO code.';return}const button=$(type==='metar'?'fetchMetar':'fetchTaf');button.disabled=true;$('weatherStatus').textContent='Contacting NOAA Aviation Weather Center…';try{const d=await weather(type,icao);$(type==='metar'?'metarOutput':'tafOutput').value=d.raw||d.message||'No report returned.';$('weatherStatus').textContent=(d.raw?'Report retrieved':'No report available')+' · '+icao+' · '+(d.retrievedAt?new Date(d.retrievedAt).toISOString():'');}catch(e){$('weatherStatus').textContent=e.message}finally{button.disabled=false}}
