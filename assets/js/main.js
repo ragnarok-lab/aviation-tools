@@ -5,7 +5,7 @@ const weatherStations=[
 let weatherMap=null,weatherMarkers=[],windMarkers=[],radarLayer=null,satelliteLayer=null,streetLayer=null,weatherData=[],weatherMapLayer='wind',radarFrames=[];
 let gridWeather=[],gridPoints=[],weatherCanvas=null,weatherCtx=null;
 function buildWeatherGrid(){
- gridPoints=[];for(let lat=32;lat<=64;lat+=2)for(let lon=-12;lon<=32;lon+=2)gridPoints.push([lat,lon]);
+ gridPoints=[];for(let lat=28;lat<=64;lat+=2)for(let lon=-12;lon<=36;lon+=2)gridPoints.push([lat,lon]);
 }
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
@@ -19,9 +19,9 @@ function resizeWeatherCanvas(){
  weatherCanvas.width=Math.round(s.x*dpr);weatherCanvas.height=Math.round(s.y*dpr);weatherCanvas.style.width=s.x+'px';weatherCanvas.style.height=s.y+'px';weatherCtx.setTransform(dpr,0,0,dpr,0,0);
 }
 function getGridValue(lat,lon,key,h){
- const fy=(lat-32)/2,fx=(lon+12)/2,y0=Math.floor(fy),x0=Math.floor(fx),y1=y0+1,x1=x0+1;
- if(y0<0||x0<0||y1>16||x1>22)return null;
- const at=(y,x)=>gridWeather[y*23+x]?.values?.[key]?.[h],q00=at(y0,x0),q10=at(y0,x1),q01=at(y1,x0),q11=at(y1,x1);
+ const fy=(lat-28)/2,fx=(lon+12)/2,y0=Math.floor(fy),x0=Math.floor(fx),y1=y0+1,x1=x0+1;
+ if(y0<0||x0<0||y1>18||x1>24)return null;
+ const at=(y,x)=>gridWeather[y*25+x]?.values?.[key]?.[h],q00=at(y0,x0),q10=at(y0,x1),q01=at(y1,x0),q11=at(y1,x1);
  if([q00,q10,q01,q11].some(v=>v==null))return null;const tx=fx-x0,ty=fy-y0;
  return q00*(1-tx)*(1-ty)+q10*tx*(1-ty)+q01*(1-tx)*ty+q11*tx*ty;
 }
