@@ -1,6 +1,6 @@
 export async function onRequestGet({ request }) {
   const cache = caches.default;
-  const cacheKey = new Request(new URL("/__aerodesk_forecast_grid_v1", request.url).toString());
+  const cacheKey = new Request(new URL("/__aerodesk_forecast_grid_v2", request.url).toString());
   const cached = await cache.match(cacheKey);
   if (cached) {
     const headers = new Headers(cached.headers);
@@ -9,8 +9,8 @@ export async function onRequestGet({ request }) {
   }
 
   const points = [];
-  for (let lat = 28; lat <= 60; lat += 8) {
-    for (let lon = -12; lon <= 36; lon += 8) points.push([lat, lon]);
+  for (let lat = 24; lat <= 72; lat += 8) {
+    for (let lon = -12; lon <= 44; lon += 8) points.push([lat, lon]);
   }
   const params = new URLSearchParams({
     latitude: points.map(p => p[0]).join(","),
