@@ -54,7 +54,35 @@
    <button class="small-btn" data-map-layer="base">Street map</button>
   </div>
  </div>
- <div id="weatherMap" role="application" aria-label="Interactive European weather map"></div>
+ <div class="weather-map-layout">
+  <div id="weatherMap" role="application" aria-label="Interactive European weather map"></div>
+  <aside class="weather-key" aria-label="Weather map colour legend">
+   <div class="weather-key-head"><span class="eyebrow dark">MAP KEY</span><strong>Colour guide</strong><small>Forecast model layers</small></div>
+   <section class="key-layer" data-key-layer="wind"><b>Wind speed</b><small>Knots · animated flow</small>
+    <div class="key-gradient wind-gradient"></div><div class="key-scale"><span>0–10</span><span>10–20</span><span>20–30</span><span>30+ kt</span></div>
+    <div class="key-swatches"><i style="background:#bef8ff"></i><i style="background:#75efde"></i><i style="background:#ffe58b"></i><i style="background:#ffb16f"></i></div>
+    <p>Particle direction shows wind flow. Colour indicates forecast wind speed.</p>
+   </section>
+   <section class="key-layer" data-key-layer="temperature"><b>Temperature</b><small>2 m air temperature</small>
+    <div class="key-gradient temp-gradient"></div><div class="key-scale"><span>Below 0°</span><span>0–8°</span><span>8–16°</span><span>16–24°</span><span>24°+</span></div>
+    <p>Blue = colder; cyan/green = mild; yellow/red = warmer.</p>
+   </section>
+   <section class="key-layer" data-key-layer="cloud"><b>Cloud cover</b><small>Total cloud cover · %</small>
+    <div class="key-gradient cloud-gradient"></div><div class="key-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+    <p>Increasing opacity of pale grey-blue shading indicates more cloud cover.</p>
+   </section>
+   <section class="key-layer" data-key-layer="precipitation"><b>Precipitation</b><small>Forecast amount · mm per hour</small>
+    <div class="key-gradient rain-gradient"></div><div class="key-scale"><span>0</span><span>0.1–0.5</span><span>0.5–2</span><span>2–5</span><span>5+</span></div>
+    <p>Blue = light; green = moderate; yellow/red = heavier forecast precipitation.</p>
+   </section>
+   <section class="key-layer" data-key-layer="radar"><b>Radar</b><small>RainViewer radar imagery</small>
+    <p>Radar colours follow the provider's palette. They are not the same as the forecast precipitation scale above. Frame time and coverage vary.</p>
+   </section>
+   <section class="key-layer" data-key-layer="satellite"><b>Satellite</b><small>Satellite basemap</small><p>Natural-colour imagery; no precipitation intensity scale.</p></section>
+   <section class="key-layer" data-key-layer="base"><b>Street map</b><small>Geographic reference</small><p>Roads, coastlines and place names; no weather colour scale.</p></section>
+   <div class="key-note">Forecast overlays are model estimates, not official METAR observations or operational weather products.</div>
+  </aside>
+ </div>
  <div class="map-footer"><label>Forecast hour <input id="weatherHour" type="range" min="0" max="24" value="0" step="1"></label><strong id="weatherHourLabel">Now</strong><span id="mapStatus" class="muted">Loading European weather…</span></div>
  <div class="map-legend" id="mapLegend">Wind arrows show forecast direction. Airport markers show current model conditions.</div>
  <small class="muted">Model forecasts are not official METAR observations. Radar coverage varies by region. Satellite imagery © Esri; map © OpenStreetMap contributors. Weather forecast: Open-Meteo. Radar: RainViewer.</small>
