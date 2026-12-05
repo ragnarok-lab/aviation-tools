@@ -17,7 +17,7 @@ function ensureWeatherCanvas(){
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
  Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'1'});
  weatherMap.getPane('weatherAnimationPane').appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
- const redraw=()=>{resizeWeatherCanvas();drawWeatherField()};weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
+ const redraw=()=>{resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind'&&gridWeather.length)startWindAnimation()};weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
 }
 function resizeWeatherCanvas(){
  if(!weatherCanvas||!weatherMap)return;const s=weatherMap.getSize(),dpr=Math.min(devicePixelRatio||1,2);
@@ -59,7 +59,7 @@ function resetWindParticles(){
  windParticles.forEach(p=>{p.trail=Array.from({length:10},()=>({x:p.x,y:p.y}))});
 }
 function windVectorAt(x,y,h){
- const ll=weatherMap.containerPointToLatLng([x,y]);
+ const ll=weatherMap.layerPointToLatLng([x,y]);
  const speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h);
  const direction=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
  if(speed==null||direction==null)return null;
