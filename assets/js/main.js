@@ -153,8 +153,24 @@ function stationWeather(st,h){
 }
 function showStationPopup(marker,st){
  const h=weatherTimeIndex(),v=stationWeather(st,h);
- if(v.temperature==null){marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br>Forecast grid is still loading.');return}
- marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br><span class="weather-value">'+v.temperature.toFixed(1)+' °C</span> · Wind '+(v.wind??'—')+' kt<br>Direction '+(v.direction??'—')+'° · Gust '+(v.gust??'—')+' kt<br>Cloud '+(v.cloud??'—')+'% · Rain '+(v.rain??'—')+' mm<br>MSL pressure '+(v.pressure??'—')+' hPa<br><small>Open-Meteo model · forecast hour '+h+' UTC · interpolated grid</small>');
+ if(v.temperature==null){marker.setPopupContent('<div class="weather-popup"><div class="weather-popup-head"><div><strong>'+st[0]+'</strong><span>'+st[1]+'</span></div></div><p class="weather-popup-empty">Forecast grid is still loading.</p></div>');return}
+ const fmt=(n,d=0)=>n==null?'—':Number(n).toFixed(d);
+ const direction=v.direction==null?'—':Math.round(Number(v.direction))+'°';
+ marker.setPopupContent(
+  '<div class="weather-popup">'+
+   '<div class="weather-popup-head"><div><strong>'+st[0]+'</strong><span>'+st[1]+'</span></div><span class="weather-popup-hour">+'+h+'h UTC</span></div>'+
+   '<div class="weather-popup-main"><strong>'+fmt(v.temperature,1)+'°C</strong><span>Temperature</span></div>'+
+   '<div class="weather-popup-grid">'+
+    '<div><span>WIND</span><strong>'+fmt(v.wind)+' kt</strong></div>'+
+    '<div><span>DIRECTION</span><strong>'+direction+'</strong></div>'+
+    '<div><span>GUSTS</span><strong>'+fmt(v.gust)+' kt</strong></div>'+
+    '<div><span>CLOUD</span><strong>'+fmt(v.cloud)+'%</strong></div>'+
+    '<div><span>PRECIPITATION</span><strong>'+fmt(v.rain,1)+' mm</strong></div>'+
+    '<div><span>MSL PRESSURE</span><strong>'+fmt(v.pressure)+' hPa</strong></div>'+
+   '</div>'+
+   '<div class="weather-popup-foot">OPEN-METEO · INTERPOLATED FORECAST GRID</div>'+
+  '</div>'
+ );
 }
 function updateWeatherOverlay(){
  const h=weatherTimeIndex();$('weatherHourLabel').textContent=h===0?'Now':'+'+h+' h';drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();
