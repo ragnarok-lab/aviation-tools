@@ -132,7 +132,9 @@ function initWeatherMap(){
  weatherMap=L.map('weatherMap',{zoomControl:true}).setView([49.2,15.2],4);
  streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(weatherMap);
  satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery © Esri'});
- weatherStations.forEach(st=>{const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot"></span>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.bindTooltip(st[0]);m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
+ const majorAirports=new Set('EGLL LFPG EDDF EHAM LEMD LEBL LIRF LTFM LTBA LGAV LGTS EIDW LPPT LPPR LSZH LSZH LOWW ESSA EKCH ENGM EPWA LKPR LROP LBSF LWSK LYBE LTAI LCLK LMML'.split(' '));
+ const regionalAirports=new Set('EGKK EGCC EGSS EGBB EGPH EGPF EGNM EGNT EGPD EGGD EGGP EGGW EGNX EHAM EBBR EBCI EDDB EDDM EDDL EDDH EDDK EDDV EDDP EDDS EDDW EDDN EDDC EDDP EDDP EDDP EFHK EETN EVRA EYVI LCLK LCPH LGIR LGKR LGSA LGSR LGMK LGMT LGPA LGPZ LGRX LGSK LGSM LGBL LGAL LBSF LBWN LBBG LTAI LTBS LTFE LTBJ LTFJ LTAC LTAN LTBR LTBH LTDB LTFC LTFD LTFG LZIB LZKZ LQSA LQMO LQTZ LYPG LYTV LWOH'.split(' '));
+ weatherStations.forEach(st=>{const tier=majorAirports.has(st[0])?'large':regionalAirports.has(st[0])?'medium':'small';const size=tier==='large'?12:tier==='medium'?9:6;const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot airport-dot--'+tier+'"></span>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.bindTooltip(st[0]);m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
  $('weatherMap').style.background='#d8e2e8';
  loadRadarFrames();loadWeatherGrid();
 }
