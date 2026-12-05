@@ -13,7 +13,8 @@ const aircraft=[['A320','Airbus','A320 family','Jet','37.57 m','150–180'],['A2
 function polishGsrText(raw,style){
  let s=raw.replace(/\s+/g,' ').replace(/\s+([,.])/g,'$1').trim();
  const phrases=[
-  [/το πλήρωμα καμπίνας/giu,'cabin crew'],[/πλήρωμα καμπίνας/giu,'cabin crew'],
+  [/το πλήρωμα καμπίνας καθυστέρησε μέχρι (\\d{3,4}Z?) λόγω μεγάλης παραμονής στο έδαφος/giu,'cabin crew boarding delayed until $1 due to extended ground time'],
+  [/το πλήρωμα καμπίνας/giu,'cabin crew'],[/πλήρωμα καμπίνας/giu,'cabin crew'],[/το πλήρωμα/giu,'crew'],[/πλήρωμα/giu,'crew'],
   [/καθυστέρηση επιβίβασης/giu,'boarding delay'],[/επιβίβαση/giu,'boarding'],
   [/λόγω μεγάλης παραμονής στο έδαφος/giu,'due to extended ground time'],
   [/μεγάλη παραμονή στο έδαφος/giu,'extended ground time'],
@@ -55,5 +56,5 @@ function polishGsrText(raw,style){
  if(style==='formal')s='Operational report: '+s;
  return s;
 }
-$('generateGsr').onclick=()=>{const facts=$('gsrFacts').value.trim(),flight=$('gsrFlight').value.trim();if(!facts){$('gsrOutput').value='Enter the operational facts first.';return}const remark=polishGsrText(facts,$('gsrStyle').value);$('gsrOutput').value=(flight?flight+' — ':'')+remark;const hasGreek=/[\u0370-\u03FF\u1F00-\u1FFF]/.test(remark);$('gsrOutput').setAttribute('aria-label',hasGreek?'Draft contains untranslated Greek wording; review before use.':'Generated GSR draft');};
+$('generateGsr').onclick=()=>{const facts=$('gsrFacts').value.trim(),flight=$('gsrFlight').value.trim();if(!facts){$('gsrOutput').value='Enter the operational facts first.';return}const remark=polishGsrText(facts,$('gsrStyle').value);$('gsrOutput').value=(flight?flight+' — ':'')+remark;const hasGreek=/[\u0370-\u03FF\u1F00-\u1FFF]/.test(remark);$('gsrOutput').setAttribute('aria-label',hasGreek?'Draft contains untranslated Greek wording; review before use.':'Generated GSR draft');$('gsrStatus').textContent=hasGreek?'Some Greek wording remains untranslated. Please review and edit before copying.':'Draft generated. Verify all facts, times and operational terminology before use.';};
 $('copyGsr').onclick=()=>{if($('gsrOutput').value)navigator.clipboard?.writeText($('gsrOutput').value)};$('clearGsr').onclick=()=>{$('gsrFlight').value='';$('gsrFacts').value='';$('gsrOutput').value=''};
