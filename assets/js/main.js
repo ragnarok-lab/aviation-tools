@@ -9,7 +9,7 @@ function buildWeatherGrid(){
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
- Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'450'});
+ Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'350'});
  weatherMap.getContainer().style.position='relative';weatherMap.getContainer().appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
  const redraw=()=>{resizeWeatherCanvas();drawWeatherField()};weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
 }
