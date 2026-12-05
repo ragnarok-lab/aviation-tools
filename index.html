@@ -7,9 +7,9 @@
 <link rel="icon" href="assets/images/aerodesk-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=weather-map-2">
+<link rel="stylesheet" href="assets/css/style.css?v=notam-library-1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="assets/js/main.js?v=weather-map-2" defer></script>
+<script src="assets/js/main.js?v=notam-library-1" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -34,9 +34,11 @@
 </section>
 
 <section id="notams" class="page">
-<div class="page-head"><div class="eyebrow dark">AERONAUTICAL INFORMATION</div><h1>European NOTAM Library</h1><p>Search by ICAO, IATA or airport name. Live European NOTAM feed requires authorised provider access.</p></div>
-<div class="notice warning"><b>Provider connection required</b><p>We have not connected an unauthorised or unofficial feed. EUROCONTROL EAD access for system-to-system use requires the applicable agreement and credentials. EAD Basic is not suitable for operational use. This page does not claim live NOTAM coverage.</p><a href="https://www.eurocontrol.int/service/european-ais-database" target="_blank" rel="noopener">EUROCONTROL EAD information ↗</a></div>
-<div class="panel"><h2>NOTAM search workspace</h2><div class="form-grid"><label>Airport ICAO / IATA / name<input id="notamQuery" placeholder="e.g. LGSA, CHQ, Chania"></label><label>Validity<select id="notamValidity"><option>All</option><option>Currently valid</option><option>Upcoming</option><option>Expired</option></select></label></div><button class="btn primary" id="notamSearch">Search provider status</button><div id="notamResult" class="result-note">Live NOTAM search is unavailable until an authorised data connection is configured.</div></div>
+<div class="page-head"><div class="eyebrow dark">AERONAUTICAL INFORMATION</div><h1>European NOTAM Library</h1><p>Manually collected airport NOTAM snapshot from public NOTAC airport pages. Search by ICAO, IATA, airport or notice text.</p></div>
+<div class="notice warning"><b>Informational snapshot · Not for operational use</b><p>This is a manually collected selection, not a complete or authoritative NOTAM briefing. Some notices may be missing or change after collection. Always verify current notices through the relevant official AIS/NOTAM source before operational use.</p><a href="https://notac.aero/notams/" target="_blank" rel="noopener">Open NOTAC live NOTAM search ↗</a></div>
+<div class="panel"><div class="notam-summary"><div><span class="eyebrow dark">COLLECTION STATUS</span><strong id="notamTotal">—</strong><small>NOTAM records in this snapshot</small></div><div><span class="eyebrow dark">AIRPORTS</span><strong id="notamAirportTotal">—</strong><small>European airports represented</small></div><div><span class="eyebrow dark">LAST MANUAL REVIEW</span><strong id="notamUpdated">—</strong><small>UTC · Snapshot collection time</small></div></div>
+<div class="form-grid"><label>Search airport / ICAO / IATA / NOTAM / keyword<input id="notamQuery" placeholder="e.g. LGSA, CHQ, runway, taxiway"></label><label>Notice status<select id="notamValidity"><option value="all">All collected notices</option><option value="active">Active</option></select></label></div><div class="button-row"><button class="btn primary" id="notamSearch">Search snapshot</button><button class="btn secondary" id="notamClear">Clear</button></div><div id="notamResult" class="notam-results" aria-live="polite"></div></div>
+<div class="panel"><h2>Airport source pages</h2><p class="muted">Open the source page for the full current list at each airport. NOTAC reports live NOTAMs from FAA NOTAM Management System data; its own terms warn that data accuracy is not guaranteed and it is not for flight planning.</p><div id="notamAirportLinks" class="notam-airport-links"></div></div>
 </section>
 
 <section id="weather" class="page">
