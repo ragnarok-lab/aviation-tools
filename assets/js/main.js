@@ -45,32 +45,62 @@ let windParticles=[],windAnimFrame=null,lastWindFrame=0;
 function resetWindParticles(){
  if(!weatherMap)return;
  const s=weatherMap.getSize();
- windParticles=Array.from({length:Math.min(2200,Math.round(s.x*s.y/360))},()=>({x:Math.random()*s.x,y:Math.random()*s.y,age:Math.random()*75,tail:3+Math.random()*5}));
+ const count=Math.min(1900,Math.max(500,Math.round(s.x*s.y/420)));
+ windParticles=Array.from({length:count},()=>({
+  x:Math.random()*s.x,y:Math.random()*s.y,age:Math.random()*90,
+  trail:Array.from({length:10},()=>null)
+ }));
+ windParticles.forEach(p=>{p.trail=Array.from({length:10},()=>({x:p.x,y:p.y}))});
+}
+function windVectorAt(x,y,h){
+ const ll=weatherMap.containerPointToLatLng([x,y]);
+ const speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h);
+ const direction=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
+ if(speed==null||direction==null)return null;
+ // Meteorological direction is where wind comes FROM; particles travel TO.
+ const bearing=(direction+180)*Math.PI/180;
+ return {speed,vx:Math.sin(bearing),vy:-Math.cos(bearing)};
+}
+function windColour(speed){
+ if(speed>=30)return [255,163,111];
+ if(speed>=20)return [255,224,132];
+ if(speed>=10)return [104,231,218];
+ return [183,242,255];
 }
 function animateWind(ts){
  if(!weatherMap||weatherMapLayer!=='wind'||!gridWeather.length){windAnimFrame=null;return}
- if(ts-lastWindFrame<28){windAnimFrame=requestAnimationFrame(animateWind);return}
+ if(ts-lastWindFrame<32){windAnimFrame=requestAnimationFrame(animateWind);return}
  lastWindFrame=ts;
- const s=weatherMap.getSize(),ctx=weatherCtx,h=weatherTimeIndex();
- // Gently fade previous strokes to create visible flowing trails.
- ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,.94)';ctx.fillRect(0,0,s.x,s.y);ctx.restore();
+ const size=weatherMap.getSize(),ctx=weatherCtx,h=weatherTimeIndex();
+ // Fade the previous frame gently, leaving a short, continuous particle trail.
+ ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,.90)';ctx.fillRect(0,0,size.x,size.y);ctx.restore();
  ctx.lineCap='round';ctx.lineJoin='round';
  windParticles.forEach(p=>{
-  const ll=weatherMap.containerPointToLatLng([p.x,p.y]);
-  const speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h),dir=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
-  if(speed==null||dir==null||p.x<0||p.y<0||p.x>s.x||p.y>s.y||p.age>95){
-   p.x=Math.random()*s.x;p.y=Math.random()*s.y;p.age=0;p.tail=3+Math.random()*5;return;
+  const v1=windVectorAt(p.x,p.y,h);
+  if(!v1||v1.speed<1.2||p.x<0||p.y<0||p.x>size.x||p.y>size.y||p.age>145){
+   p.x=Math.random()*size.x;p.y=Math.random()*size.y;p.age=0;
+   p.trail.forEach(q=>{q.x=p.x;q.y=p.y});return;
   }
-  const angle=(dir+180)*Math.PI/180,vel=Math.max(.45,Math.min(3.2,speed/19));
-  const nx=p.x+Math.sin(angle)*vel*2.7,ny=p.y-Math.cos(angle)*vel*2.7;
-  const color=speed>30?'rgba(255,177,111,.98)':speed>20?'rgba(255,229,139,.98)':speed>10?'rgba(117,239,222,.98)':'rgba(190,248,255,.95)';
-  ctx.save();
-  ctx.shadowColor=color;ctx.shadowBlur=7;ctx.strokeStyle=color;ctx.lineWidth=speed>25?2.5:2;
-  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);ctx.stroke();
-  // Bright leading particle makes the flow direction easier to read.
-  ctx.shadowBlur=9;ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(nx,ny,1.35,0,Math.PI*2);ctx.fill();
-  ctx.restore();
+  const step=Math.min(3.8,Math.max(.7,v1.speed/16))*1.65;
+  // Midpoint integration bends paths smoothly as the wind field changes.
+  const midX=p.x+v1.vx*step*.5,midY=p.y+v1.vy*step*.5;
+  const v2=windVectorAt(midX,midY,h)||v1;
+  const nx=p.x+v2.vx*step,ny=p.y+v2.vy*step;
+  p.trail.push({x:p.x,y:p.y});if(p.trail.length>13)p.trail.shift();
   p.x=nx;p.y=ny;p.age++;
+  const rgb=windColour(v1.speed);
+  // Draw a tapered streamline: dim at the tail, bright at the moving head.
+  for(let i=1;i<p.trail.length;i++){
+   const prev=p.trail[i-1],cur=p.trail[i],t=i/(p.trail.length-1);
+   const alpha=.10+t*.62;
+   ctx.strokeStyle='rgba('+rgb.join(',')+','+alpha+')';
+   ctx.lineWidth=.65+t*1.35;
+   ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.lineTo(cur.x,cur.y);ctx.stroke();
+  }
+  ctx.shadowColor='rgba('+rgb.join(',')+',.9)';ctx.shadowBlur=5;
+  ctx.fillStyle='rgba('+rgb.join(',')+',.95)';
+  ctx.beginPath();ctx.arc(p.x,p.y,1.05+Math.min(v1.speed,35)/35*.55,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
  });
  windAnimFrame=requestAnimationFrame(animateWind);
 }
