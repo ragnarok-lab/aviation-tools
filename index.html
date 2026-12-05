@@ -14,13 +14,13 @@
 <body>
 <header class="topbar">
 <a class="brand" href="#home"><span class="brand-mark">✈</span><span><b>AeroDesk</b><small>AVIATION OPERATIONS</small></span></a>
-<nav id="nav"><a href="#home" data-page="home" class="active">Overview</a><a href="#notams" data-page="notams">NOTAMs</a><a href="#weather" data-page="weather">Weather</a><a href="#delay" data-page="delay">Delay calculator</a><a href="#codes" data-page="codes">Delay codes</a><a href="#aircraft" data-page="aircraft">Aircraft</a><a href="#gsr" data-page="gsr">GSR writer</a></nav>
+<nav id="nav"><a href="#home" data-page="home" class="active">Overview</a><a href="#notams" data-page="notams">NOTAMs</a><a href="#weather" data-page="weather">Weather</a><a href="#delay" data-page="delay">Delay calculator</a><a href="#codes" data-page="codes">Delay codes</a><a href="#aircraft" data-page="aircraft">Aircraft</a></nav>
 <div class="top-status"><i></i> ONLINE TOOLKIT <strong id="headerUtc">--:--:--Z</strong></div>
 <button id="menu" class="menu" aria-label="Toggle navigation">☰</button>
 </header>
 <main class="shell">
 <section id="home" class="page active">
-<div class="hero"><div><div class="eyebrow">THE AVIATION OPERATIONS TOOLKIT</div><h1>Ground operations.<br><span>Clearer by design.</span></h1><p>A practical collection of aviation tools for everyday operational work. Open a tool, enter what you need, and get straight to the result.</p><div class="hero-actions"><a class="btn primary" href="#gsr">Open GSR Writer ↗</a><a class="btn ghost" href="#tool-grid">Explore all tools ↓</a></div></div><div class="clock-card"><div class="clock-label">CURRENT UTC <span class="live"><i></i> LIVE</span></div><strong id="heroUtc">--:--:--</strong><span id="heroDate">Loading…</span><div class="clock-foot">24-HOUR FORMAT · UTC ONLY</div></div></div>
+<div class="hero"><div><div class="eyebrow">THE AVIATION OPERATIONS TOOLKIT</div><h1>Ground operations.<br><span>Clearer by design.</span></h1><p>A practical collection of aviation tools for everyday operational work. Open a tool, enter what you need, and get straight to the result.</p><div class="hero-actions"><a class="btn ghost" href="#tool-grid">Explore all tools ↓</a></div></div><div class="clock-card"><div class="clock-label">CURRENT UTC <span class="live"><i></i> LIVE</span></div><strong id="heroUtc">--:--:--</strong><span id="heroDate">Loading…</span><div class="clock-foot">24-HOUR FORMAT · UTC ONLY</div></div></div>
 <div class="section-head" id="tool-grid"><div><div class="eyebrow dark">TOOL DIRECTORY</div><h2>Choose your tool</h2></div><span class="subtle">6 APPLICATIONS</span></div>
 <div class="cards">
 <a class="tool-card" href="#notams"><span class="tool-symbol">▤</span><span class="tag amber">DATA ACCESS REQUIRED</span><h3>European NOTAM Library</h3><p>Search and review European aeronautical notices by airport and validity.</p><b>Open library ↗</b></a>
@@ -28,7 +28,7 @@
 <a class="tool-card" href="#delay"><span class="tool-symbol">◷</span><span class="tag green">READY</span><h3>Delay Calculator</h3><p>Calculate differences between scheduled and actual operational times.</p><b>Open calculator ↗</b></a>
 <a class="tool-card" href="#codes"><span class="tool-symbol">⌕</span><span class="tag amber">REFERENCE SET</span><h3>IATA Delay Code Finder</h3><p>Search a clearly labelled reference of commonly used delay codes.</p><b>Find a code ↗</b></a>
 <a class="tool-card" href="#aircraft"><span class="tool-symbol">✈</span><span class="tag amber">REFERENCE DATA</span><h3>Aircraft Database</h3><p>Look up selected aircraft types and key reference specifications.</p><b>Browse aircraft ↗</b></a>
-<a class="tool-card" href="#gsr"><span class="tool-symbol">▧</span><span class="tag green">READY</span><h3>GSR Report Writer</h3><p>Turn operational notes into concise, professional English remarks.</p><b>Write a report ↗</b></a>
+
 </div>
 <div class="disclaimer"><b>Operational notice</b><span>AeroDesk is an independent convenience toolkit, not an operational authority. Always verify information with approved company systems and official sources.</span></div>
 </section>
@@ -82,10 +82,7 @@
 <div class="panel"><div class="inline-field"><input id="aircraftSearch" placeholder="Search ICAO type, manufacturer or aircraft…"><select id="aircraftClass"><option value="">All aircraft</option><option>Jet</option><option>Turboprop</option></select></div><div id="aircraftResults" class="table-wrap"></div></div>
 </section>
 
-<section id="gsr" class="page">
-<div class="page-head"><div class="eyebrow dark">OPERATIONAL COMMUNICATION</div><h1>GSR Report Writer</h1><p>Translate Greek notes and polish mixed Greek/English operational notes into concise GSR English.</p></div>
-<div class="panel narrow"><label>Flight / reference<input id="gsrFlight" placeholder="e.g. FR4602"></label><label>Operational notes (Greek or English)<textarea id="gsrFacts" rows="5" placeholder="Write naturally in Greek or English. Include the event, times, cause and who was informed."></textarea></label><p class="muted">Example: «Το πλήρωμα καθυστέρησε μέχρι 1850Z λόγω μεγάλης παραμονής στο έδαφος»</p><label>Style<select id="gsrStyle"><option value="concise">Concise operational remark</option><option value="formal">Formal report</option></select></label><button class="btn primary" id="generateGsr">Generate remark</button><label>Draft output<textarea id="gsrOutput" rows="6" placeholder="Your polished remark will appear here…"></textarea></label><div id="gsrStatus" class="result-note" aria-live="polite"></div><div class="button-row"><button class="btn secondary" id="copyGsr">Copy text</button><button class="btn secondary" id="clearGsr">Clear</button></div><small class="muted">Translation uses an aviation phrase library, not a live AI service. Check the output carefully; any unrecognised Greek wording will be flagged.</small></div>
-</section>
+
 </main>
 <footer class="footer"><b>AeroDesk</b><span>Independent aviation utility toolkit</span><span>© <span id="year"></span> AeroDesk</span></footer>
 </body></html>
