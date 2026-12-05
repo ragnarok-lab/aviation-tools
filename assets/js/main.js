@@ -114,28 +114,20 @@ function startWindAnimation(){
 }
 async function loadWeatherGrid(){
  buildWeatherGrid();
- const cacheKey='aerodesk-weather-grid-v4',cacheMaxAge=30*60*1000,status=$('mapStatus');
+ const cacheKey='aerodesk-weather-grid-v5',status=$('mapStatus');
  try{
-  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Date.now()-cached.savedAt<cacheMaxAge&&Array.isArray(cached.data)&&cached.data.length===gridPoints.length){gridWeather=cached.data;ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();if(status)status.textContent='Weather graphics loaded · cached forecast · refreshes every 30 min';return}}catch(_){}
-  if(status)status.textContent='Loading European forecast grid…';
-  const vars='temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m';
-  const lat=gridPoints.map(p=>p[0]).join(','),lon=gridPoints.map(p=>p[1]).join(',');
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=1&timezone=UTC&wind_speed_unit=kn';
-  let response=null,lastError=null;
-  for(let attempt=0;attempt<5;attempt++){
-   try{response=await fetch(url);if(response.ok)break;lastError=new Error('Forecast service HTTP '+response.status);if(response.status!==429&&response.status<500)break}
-   catch(err){lastError=err}
-   if(status)status.textContent='Forecast service busy · retry '+(attempt+1)+' of 5…';
-   await new Promise(resolve=>setTimeout(resolve,[3000,7000,15000,25000,40000][attempt]));
-  }
-  if(!response||!response.ok)throw lastError||new Error('Forecast request failed');
-  const payload=await response.json(),items=Array.isArray(payload)?payload:[payload];
-  if(items.length!==gridPoints.length)throw new Error('Forecast grid returned '+items.length+' of '+gridPoints.length+' locations');
+  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Date.now()-cached.savedAt<15*60*1000&&Array.isArray(cached.data)&&cached.data.length===gridPoints.length){gridWeather=cached.data;ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();if(status)status.textContent='Weather graphics loaded · cached forecast';return}}catch(_){}
+  if(status)status.textContent='Loading forecast from AeroDesk weather cache…';
+  const response=await fetch('/api/weather',{headers:{Accept:'application/json'},cache:'no-store'});
+  if(!response.ok){let detail='HTTP '+response.status;try{const err=await response.json();if(err.error)detail=err.error}catch(_){}throw new Error(detail)}
+  const items=await response.json();
+  if(!Array.isArray(items)||items.length!==gridPoints.length)throw new Error('Weather service returned an unexpected grid ('+(Array.isArray(items)?items.length:0)+' of '+gridPoints.length+')');
   gridWeather=items.map((d,i)=>({lat:gridPoints[i][0],lon:gridPoints[i][1],values:d.hourly||{}}));
+  if(!gridWeather.every(d=>Array.isArray(d.values.temperature_2m)&&Array.isArray(d.values.wind_speed_10m)&&Array.isArray(d.values.wind_direction_10m)))throw new Error('Weather response is missing forecast variables');
   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),data:gridWeather}))}catch(_){}
-  ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();
-  if(status)status.textContent='Weather graphics loaded · '+gridWeather.length+' forecast points · Open-Meteo';
- }catch(e){gridWeather=[];if(status)status.textContent='Weather graphics unavailable: '+(e?.message||'forecast service error')+'. Retry later.'}
+  ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();updateWeatherOverlay();
+  if(status)status.textContent='Weather graphics loaded · '+gridWeather.length+' forecast points · cached by AeroDesk';
+ }catch(e){gridWeather=[];if(status)status.textContent='Weather graphics unavailable: '+(e?.message||'unknown error');}
 }
 function initWeatherMap(){
  if(weatherMap||!$('weatherMap')||!window.L)return;
