@@ -11,7 +11,7 @@ function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
  Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'450'});
- weatherMap.getContainer().appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
+ weatherMap.getContainer().style.position='relative';weatherMap.getContainer().appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
  const redraw=()=>{resizeWeatherCanvas();drawWeatherField()};weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
 }
 function resizeWeatherCanvas(){
@@ -61,18 +61,32 @@ function startWindAnimation(){
  resizeWeatherCanvas();weatherCtx.clearRect(0,0,weatherMap.getSize().x,weatherMap.getSize().y);resetWindParticles();lastWindFrame=0;windAnimFrame=requestAnimationFrame(animateWind);
 }
 async function loadWeatherGrid(){
- buildWeatherGrid();const vars='temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m',batches=[];
- for(let i=0;i<gridPoints.length;i+=75)batches.push(gridPoints.slice(i,i+75));
+ buildWeatherGrid();
+ const vars='temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m';
+ const batches=[];for(let i=0;i<gridPoints.length;i+=40)batches.push(gridPoints.slice(i,i+40));
+ const collected=[];
  try{
-  const results=await Promise.all(batches.map(async batch=>{
+  for(const batch of batches){
    const lat=batch.map(p=>p[0]).join(','),lon=batch.map(p=>p[1]).join(',');
-   const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=2&forecast_hours=25&timezone=UTC&wind_speed_unit=kn';
-   const response=await fetch(u);if(!response.ok)throw new Error('Grid forecast HTTP '+response.status);return response.json();
-  }));
-  const flat=results.flatMap(d=>Array.isArray(d)?d:[d]);gridWeather=flat.map((d,i)=>({lat:gridPoints[i][0],lon:gridPoints[i][1],values:d.hourly||{}}));
-  ensureWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();
-  const status=$('mapStatus');if(status)status.textContent='High-resolution model grid loaded · '+gridWeather.length+' forecast points · Open-Meteo';
- }catch(e){const status=$('mapStatus');if(status)status.textContent='Weather graphics unavailable: '+e.message;}
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=2&timezone=UTC&wind_speed_unit=kn';
+   let response=null,lastError=null;
+   for(let attempt=0;attempt<3;attempt++){
+    try{response=await fetch(url);if(response.ok)break;lastError=new Error('Forecast service HTTP '+response.status);}
+    catch(err){lastError=err;}
+    await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+   }
+   if(!response||!response.ok)throw lastError||new Error('Forecast request failed');
+   const payload=await response.json(),items=Array.isArray(payload)?payload:[payload];
+   if(items.length!==batch.length)throw new Error('Forecast grid returned '+items.length+' of '+batch.length+' requested points');
+   collected.push(...items);
+  }
+  gridWeather=collected.map((d,i)=>({lat:gridPoints[i][0],lon:gridPoints[i][1],values:d.hourly||{}}));
+  ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();
+  if(weatherMapLayer==='wind')startWindAnimation();
+  const status=$('mapStatus');if(status)status.textContent='Weather graphics loaded · '+gridWeather.length+' forecast grid points · Open-Meteo';
+ }catch(e){
+  gridWeather=[];const status=$('mapStatus');if(status)status.textContent='Weather graphics could not load: '+(e?.message||'Unknown forecast error');
+ }
 }
 function initWeatherMap(){
  if(weatherMap||!$('weatherMap')||!window.L)return;
