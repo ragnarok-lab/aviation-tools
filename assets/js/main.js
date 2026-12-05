@@ -5,40 +5,75 @@ const weatherStations=[
 let weatherMap=null,weatherMarkers=[],windMarkers=[],radarLayer=null,satelliteLayer=null,streetLayer=null,weatherData=[],weatherMapLayer='wind',radarFrames=[];
 let gridWeather=[],gridPoints=[],weatherCanvas=null,weatherCtx=null;
 function buildWeatherGrid(){
- gridPoints=[];for(let lat=32;lat<=64;lat+=4)for(let lon=-12;lon<=32;lon+=4)gridPoints.push([lat,lon]);
+ gridPoints=[];for(let lat=32;lat<=64;lat+=2)for(let lon=-12;lon<=32;lon+=2)gridPoints.push([lat,lon]);
 }
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
- Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'350'});
- weatherMap.getContainer().appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d');
- const redraw=()=>drawWeatherField();weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);
+ Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'450'});
+ weatherMap.getContainer().appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
+ const redraw=()=>{resizeWeatherCanvas();drawWeatherField()};weatherMap.on('move zoom resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
+}
+function resizeWeatherCanvas(){
+ if(!weatherCanvas||!weatherMap)return;const s=weatherMap.getSize(),dpr=Math.min(devicePixelRatio||1,2);
+ weatherCanvas.width=Math.round(s.x*dpr);weatherCanvas.height=Math.round(s.y*dpr);weatherCanvas.style.width=s.x+'px';weatherCanvas.style.height=s.y+'px';weatherCtx.setTransform(dpr,0,0,dpr,0,0);
+}
+function getGridValue(lat,lon,key,h){
+ const fy=(lat-32)/2,fx=(lon+12)/2,y0=Math.floor(fy),x0=Math.floor(fx),y1=y0+1,x1=x0+1;
+ if(y0<0||x0<0||y1>16||x1>22)return null;
+ const at=(y,x)=>gridWeather[y*23+x]?.values?.[key]?.[h],q00=at(y0,x0),q10=at(y0,x1),q01=at(y1,x0),q11=at(y1,x1);
+ if([q00,q10,q01,q11].some(v=>v==null))return null;const tx=fx-x0,ty=fy-y0;
+ return q00*(1-tx)*(1-ty)+q10*tx*(1-ty)+q01*(1-tx)*ty+q11*tx*ty;
 }
 function drawWeatherField(){
- if(!weatherMap||!weatherCanvas||!weatherCtx)return;
- const w=weatherMap.getSize().x,hgt=weatherMap.getSize().y;if(!w||!hgt)return;
- const dpr=window.devicePixelRatio||1;weatherCanvas.width=w*dpr;weatherCanvas.height=hgt*dpr;weatherCtx.setTransform(dpr,0,0,dpr,0,0);weatherCtx.clearRect(0,0,w,hgt);
- const h=weatherTimeIndex();
- const colorFor=(v)=>weatherMapLayer==='temperature'?(v<0?'rgba(75,130,230,.38)':v<8?'rgba(62,185,220,.36)':v<16?'rgba(94,194,135,.34)':v<24?'rgba(240,190,75,.36)':'rgba(225,95,65,.4)'):weatherMapLayer==='cloud'?'rgba(210,220,232,'+(0.08+Math.max(0,Math.min(100,v))/180)+')':'rgba(70,170,215,.18)';
- if(['temperature','cloud'].includes(weatherMapLayer)){
-  gridWeather.forEach(p=>{const v=p.values[weatherMapLayer==='temperature'?'temperature_2m':'cloud_cover']?.[h];if(v==null)return;const pt=weatherMap.latLngToContainerPoint([p.lat,p.lon]);if(pt.x<-100||pt.y<-100||pt.x>w+100||pt.y>hgt+100)return;
-   const grad=weatherCtx.createRadialGradient(pt.x,pt.y,2,pt.x,pt.y,105);const c=colorFor(v);grad.addColorStop(0,c);grad.addColorStop(1,'rgba(0,0,0,0)');weatherCtx.fillStyle=grad;weatherCtx.fillRect(pt.x-105,pt.y-105,210,210);
-  });
+ if(!weatherMap||!weatherCanvas||!weatherCtx||!gridWeather.length)return;
+ const s=weatherMap.getSize(),w=s.x,hh=s.y,h=weatherTimeIndex();if(!w||!hh)return;
+ if(weatherMapLayer==='wind'){weatherCtx.clearRect(0,0,w,hh);return}
+ const step=5,cols=Math.ceil(w/step),rows=Math.ceil(hh/step),img=weatherCtx.createImageData(cols,rows),data=img.data;
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const ll=weatherMap.containerPointToLatLng([x*step+step/2,y*step+step/2]);let v=null;
+  const key=weatherMapLayer==='temperature'?'temperature_2m':weatherMapLayer==='cloud'?'cloud_cover':'precipitation';
+  v=getGridValue(ll.lat,ll.lng,key,h);if(v==null)continue;let c;
+  if(key==='temperature_2m')c=v<0?[70,110,220,110]:v<8?[55,170,220,110]:v<16?[70,190,135,110]:v<24?[235,190,65,120]:[225,85,65,130];
+  else if(key==='cloud_cover')c=[180,202,220,Math.round(15+Math.max(0,Math.min(100,v))*1.5)];
+  else c=v<.1?[0,0,0,0]:v<.5?[80,190,235,130]:v<2?[35,135,220,155]:v<5?[35,185,115,175]:v<10?[235,205,55,190]:[225,75,65,205];
+  const i=(y*cols+x)*4;data[i]=c[0];data[i+1]=c[1];data[i+2]=c[2];data[i+3]=c[3];
  }
- if(weatherMapLayer==='wind'){
-  gridWeather.forEach(p=>{const v=p.values,spd=v.wind_speed_10m?.[h],dir=v.wind_direction_10m?.[h];if(spd==null||dir==null)return;const pt=weatherMap.latLngToContainerPoint([p.lat,p.lon]);if(pt.x<0||pt.y<0||pt.x>w||pt.y>hgt)return;
-   const angle=(dir+180)*Math.PI/180,len=12+Math.min(spd,35)*.65;weatherCtx.save();weatherCtx.translate(pt.x,pt.y);weatherCtx.rotate(angle);weatherCtx.strokeStyle=spd>25?'rgba(240,130,90,.9)':spd>12?'rgba(240,205,105,.9)':'rgba(100,220,190,.9)';weatherCtx.fillStyle=weatherCtx.strokeStyle;weatherCtx.lineWidth=2;weatherCtx.beginPath();weatherCtx.moveTo(-len/2,0);weatherCtx.lineTo(len/2,0);weatherCtx.stroke();weatherCtx.beginPath();weatherCtx.moveTo(len/2,0);weatherCtx.lineTo(len/2-6,-4);weatherCtx.lineTo(len/2-6,4);weatherCtx.closePath();weatherCtx.fill();weatherCtx.restore();
-  });
- }
+ const off=document.createElement('canvas');off.width=cols;off.height=rows;off.getContext('2d').putImageData(img,0,0);weatherCtx.clearRect(0,0,w,hh);weatherCtx.imageSmoothingEnabled=true;weatherCtx.drawImage(off,0,0,w,hh);
+}
+let windParticles=[],windAnimFrame=null,lastWindFrame=0;
+function resetWindParticles(){if(!weatherMap)return;const s=weatherMap.getSize();windParticles=Array.from({length:Math.min(1400,Math.round(s.x*s.y/600))},()=>({x:Math.random()*s.x,y:Math.random()*s.y,age:Math.random()*90}));}
+function animateWind(ts){
+ if(!weatherMap||weatherMapLayer!=='wind'||!gridWeather.length){windAnimFrame=null;return}
+ if(ts-lastWindFrame<32){windAnimFrame=requestAnimationFrame(animateWind);return}lastWindFrame=ts;
+ const s=weatherMap.getSize(),ctx=weatherCtx,h=weatherTimeIndex();
+ ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,.91)';ctx.fillRect(0,0,s.x,s.y);ctx.restore();ctx.lineWidth=1.25;ctx.lineCap='round';
+ windParticles.forEach(p=>{
+  const ll=weatherMap.containerPointToLatLng([p.x,p.y]),speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h),dir=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
+  if(speed==null||dir==null||p.x<0||p.y<0||p.x>s.x||p.y>s.y||p.age>110){p.x=Math.random()*s.x;p.y=Math.random()*s.y;p.age=0;return}
+  const angle=(dir+180)*Math.PI/180,vel=Math.max(.35,Math.min(2.6,speed/24)),nx=p.x+Math.sin(angle)*vel*2.1,ny=p.y-Math.cos(angle)*vel*2.1;
+  ctx.strokeStyle=speed>28?'rgba(255,157,105,.75)':speed>16?'rgba(244,214,119,.75)':'rgba(139,235,211,.72)';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);ctx.stroke();p.x=nx;p.y=ny;p.age++;
+ });
+ windAnimFrame=requestAnimationFrame(animateWind);
+}
+function startWindAnimation(){
+ if(!weatherCtx||!gridWeather.length||weatherMapLayer!=='wind')return;if(windAnimFrame)cancelAnimationFrame(windAnimFrame);
+ resizeWeatherCanvas();weatherCtx.clearRect(0,0,weatherMap.getSize().x,weatherMap.getSize().y);resetWindParticles();lastWindFrame=0;windAnimFrame=requestAnimationFrame(animateWind);
 }
 async function loadWeatherGrid(){
- buildWeatherGrid();const lat=gridPoints.map(p=>p[0]).join(','),lon=gridPoints.map(p=>p[1]).join(',');
- const vars='temperature_2m,cloud_cover,wind_speed_10m,wind_direction_10m';
- try{const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=2&forecast_hours=25&timezone=UTC&wind_speed_unit=kn';
- const r=await fetch(u);if(!r.ok)throw new Error('Grid forecast HTTP '+r.status);const data=await r.json();gridWeather=(Array.isArray(data)?data:[data]).map((d,i)=>({lat:gridPoints[i][0],lon:gridPoints[i][1],values:d.hourly||{}}));ensureWeatherCanvas();drawWeatherField();
- }catch(e){const status=$('mapStatus');if(status)status.textContent+=' · Weather graphics unavailable: '+e.message;}
+ buildWeatherGrid();const vars='temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m',batches=[];
+ for(let i=0;i<gridPoints.length;i+=75)batches.push(gridPoints.slice(i,i+75));
+ try{
+  const results=await Promise.all(batches.map(async batch=>{
+   const lat=batch.map(p=>p[0]).join(','),lon=batch.map(p=>p[1]).join(',');
+   const u='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=2&forecast_hours=25&timezone=UTC&wind_speed_unit=kn';
+   const response=await fetch(u);if(!response.ok)throw new Error('Grid forecast HTTP '+response.status);return response.json();
+  }));
+  const flat=results.flatMap(d=>Array.isArray(d)?d:[d]);gridWeather=flat.map((d,i)=>({lat:gridPoints[i][0],lon:gridPoints[i][1],values:d.hourly||{}}));
+  ensureWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();
+  const status=$('mapStatus');if(status)status.textContent='High-resolution model grid loaded · '+gridWeather.length+' forecast points · Open-Meteo';
+ }catch(e){const status=$('mapStatus');if(status)status.textContent='Weather graphics unavailable: '+e.message;}
 }
-
 function initWeatherMap(){
  if(weatherMap||!$('weatherMap')||!window.L)return;
  weatherMap=L.map('weatherMap',{zoomControl:true}).setView([49.2,15.2],4);
@@ -65,7 +100,7 @@ async function loadEuropeanWeather(){
   status.textContent='Model updated '+stamp.replace('T',' ')+' UTC · '+weatherData.length+' European airports';
  }catch(e){status.textContent='Forecast unavailable: '+e.message;}}
 function updateWeatherOverlay(){
- const h=weatherTimeIndex();$('weatherHourLabel').textContent=h===0?'Now':'+'+h+' h';drawWeatherField();
+ const h=weatherTimeIndex();$('weatherHourLabel').textContent=h===0?'Now':'+'+h+' h';drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();
  weatherMarkers.forEach(({marker,station},i)=>{const d=weatherData[i];if(!d)return;const v=d.hourly||{},temp=v.temperature_2m?.[h],cloud=v.cloud_cover?.[h],wind=v.wind_speed_10m?.[h],dir=v.wind_direction_10m?.[h];
  let color='#58b7d8',label='';
  if(weatherMapLayer==='temperature'){color=temp<0?'#77a8ed':temp<10?'#69c8d9':temp<20?'#e4c66d':'#e58c58';label=temp+'°'}
@@ -90,7 +125,7 @@ function setWeatherMapLayer(layer){
  if(layer==='radar'){streetLayer.addTo(weatherMap);if(radarLayer)radarLayer.addTo(weatherMap);}
  else if(layer==='satellite')satelliteLayer.addTo(weatherMap);
  else streetLayer.addTo(weatherMap);
- updateWeatherOverlay();
+ updateWeatherOverlay();if(layer==='wind')startWindAnimation();else if(windAnimFrame){cancelAnimationFrame(windAnimFrame);windAnimFrame=null}
 }
 document.querySelectorAll('[data-map-layer]').forEach(b=>b.addEventListener('click',()=>setWeatherMapLayer(b.dataset.mapLayer)));
 route();
