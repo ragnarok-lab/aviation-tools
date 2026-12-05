@@ -42,23 +42,43 @@ function drawWeatherField(){
  const off=document.createElement('canvas');off.width=cols;off.height=rows;off.getContext('2d').putImageData(img,0,0);weatherCtx.clearRect(0,0,w,hh);weatherCtx.imageSmoothingEnabled=true;weatherCtx.drawImage(off,0,0,w,hh);
 }
 let windParticles=[],windAnimFrame=null,lastWindFrame=0;
-function resetWindParticles(){if(!weatherMap)return;const s=weatherMap.getSize();windParticles=Array.from({length:Math.min(1400,Math.round(s.x*s.y/600))},()=>({x:Math.random()*s.x,y:Math.random()*s.y,age:Math.random()*90}));}
+function resetWindParticles(){
+ if(!weatherMap)return;
+ const s=weatherMap.getSize();
+ windParticles=Array.from({length:Math.min(2200,Math.round(s.x*s.y/360))},()=>({x:Math.random()*s.x,y:Math.random()*s.y,age:Math.random()*75,tail:3+Math.random()*5}));
+}
 function animateWind(ts){
  if(!weatherMap||weatherMapLayer!=='wind'||!gridWeather.length){windAnimFrame=null;return}
- if(ts-lastWindFrame<32){windAnimFrame=requestAnimationFrame(animateWind);return}lastWindFrame=ts;
+ if(ts-lastWindFrame<28){windAnimFrame=requestAnimationFrame(animateWind);return}
+ lastWindFrame=ts;
  const s=weatherMap.getSize(),ctx=weatherCtx,h=weatherTimeIndex();
- ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,.91)';ctx.fillRect(0,0,s.x,s.y);ctx.restore();ctx.lineWidth=1.25;ctx.lineCap='round';
+ // Gently fade previous strokes to create visible flowing trails.
+ ctx.save();ctx.globalCompositeOperation='destination-in';ctx.fillStyle='rgba(0,0,0,.94)';ctx.fillRect(0,0,s.x,s.y);ctx.restore();
+ ctx.lineCap='round';ctx.lineJoin='round';
  windParticles.forEach(p=>{
-  const ll=weatherMap.containerPointToLatLng([p.x,p.y]),speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h),dir=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
-  if(speed==null||dir==null||p.x<0||p.y<0||p.x>s.x||p.y>s.y||p.age>110){p.x=Math.random()*s.x;p.y=Math.random()*s.y;p.age=0;return}
-  const angle=(dir+180)*Math.PI/180,vel=Math.max(.35,Math.min(2.6,speed/24)),nx=p.x+Math.sin(angle)*vel*2.1,ny=p.y-Math.cos(angle)*vel*2.1;
-  ctx.strokeStyle=speed>28?'rgba(255,157,105,.75)':speed>16?'rgba(244,214,119,.75)':'rgba(139,235,211,.72)';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);ctx.stroke();p.x=nx;p.y=ny;p.age++;
+  const ll=weatherMap.containerPointToLatLng([p.x,p.y]);
+  const speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h),dir=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
+  if(speed==null||dir==null||p.x<0||p.y<0||p.x>s.x||p.y>s.y||p.age>95){
+   p.x=Math.random()*s.x;p.y=Math.random()*s.y;p.age=0;p.tail=3+Math.random()*5;return;
+  }
+  const angle=(dir+180)*Math.PI/180,vel=Math.max(.45,Math.min(3.2,speed/19));
+  const nx=p.x+Math.sin(angle)*vel*2.7,ny=p.y-Math.cos(angle)*vel*2.7;
+  const color=speed>30?'rgba(255,177,111,.98)':speed>20?'rgba(255,229,139,.98)':speed>10?'rgba(117,239,222,.98)':'rgba(190,248,255,.95)';
+  ctx.save();
+  ctx.shadowColor=color;ctx.shadowBlur=7;ctx.strokeStyle=color;ctx.lineWidth=speed>25?2.5:2;
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(nx,ny);ctx.stroke();
+  // Bright leading particle makes the flow direction easier to read.
+  ctx.shadowBlur=9;ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(nx,ny,1.35,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  p.x=nx;p.y=ny;p.age++;
  });
  windAnimFrame=requestAnimationFrame(animateWind);
 }
 function startWindAnimation(){
- if(!weatherCtx||!gridWeather.length||weatherMapLayer!=='wind')return;if(windAnimFrame)cancelAnimationFrame(windAnimFrame);
- resizeWeatherCanvas();weatherCtx.clearRect(0,0,weatherMap.getSize().x,weatherMap.getSize().y);resetWindParticles();lastWindFrame=0;windAnimFrame=requestAnimationFrame(animateWind);
+ if(!weatherCtx||!gridWeather.length||weatherMapLayer!=='wind')return;
+ if(windAnimFrame)cancelAnimationFrame(windAnimFrame);
+ resizeWeatherCanvas();weatherCtx.clearRect(0,0,weatherMap.getSize().x,weatherMap.getSize().y);
+ resetWindParticles();lastWindFrame=0;windAnimFrame=requestAnimationFrame(animateWind);
 }
 async function loadWeatherGrid(){
  buildWeatherGrid();
