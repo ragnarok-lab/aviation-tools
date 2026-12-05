@@ -143,7 +143,7 @@ function initWeatherMap(){
  satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery © Esri'});
  weatherStations.forEach(st=>{const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot"></span>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.bindTooltip(st[0]);m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
  $('weatherMap').style.background='#d8e2e8';
- loadEuropeanWeather();loadRadarFrames();loadWeatherGrid();
+ loadRadarFrames();loadWeatherGrid();
 }
 function weatherTimeIndex(){return Math.max(0,Math.min(24,Number($('weatherHour')?.value||0)))}
 function showStationPopup(marker,st){
@@ -151,30 +151,30 @@ function showStationPopup(marker,st){
  const h=weatherTimeIndex(),hourly=d.hourly||{},at=k=>hourly[k]?.[h]??'—';
  marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br><span class="weather-value">'+at('temperature_2m')+' °C</span> · Wind '+at('wind_speed_10m')+' km/h<br>Direction '+at('wind_direction_10m')+'° · Gust '+at('wind_gusts_10m')+' km/h<br>Cloud '+at('cloud_cover')+'% · Rain '+at('precipitation')+' mm<br>MSL pressure '+at('pressure_msl')+' hPa<br><small>Open-Meteo model · '+(hourly.time?.[h]||'')+' UTC</small>');
 }
-async function loadEuropeanWeather(){
- const status=$('mapStatus');try{
-  const lat=weatherStations.map(x=>x[2]).join(','),lon=weatherStations.map(x=>x[3]).join(',');
-  const vars='temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current='+vars+'&hourly='+vars+'&forecast_days=2&forecast_hours=25&timezone=UTC&wind_speed_unit=kn';
-  const response=await fetch(url);if(!response.ok)throw new Error('Weather forecast service returned '+response.status);
-  const payload=await response.json();weatherData=Array.isArray(payload)?payload:[payload];updateWeatherOverlay();
-  const stamp=weatherData[0]?.current?.time||'';
-  status.textContent='Model updated '+stamp.replace('T',' ')+' UTC · '+weatherData.length+' European airports';
- }catch(e){status.textContent='Forecast unavailable: '+e.message;}}
+function stationWeather(st,h){
+ const value=key=>getGridValue(st[2],st[3],key,h);
+ return {temperature:value('temperature_2m'),cloud:value('cloud_cover'),wind:value('wind_speed_10m'),direction:value('wind_direction_10m'),gust:value('wind_gusts_10m'),rain:value('precipitation'),pressure:value('pressure_msl')};
+}
+function showStationPopup(marker,st){
+ const h=weatherTimeIndex(),v=stationWeather(st,h);
+ if(v.temperature==null){marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br>Forecast grid is still loading.');return}
+ marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br><span class="weather-value">'+v.temperature.toFixed(1)+' °C</span> · Wind '+(v.wind??'—')+' kt<br>Direction '+(v.direction??'—')+'° · Gust '+(v.gust??'—')+' kt<br>Cloud '+(v.cloud??'—')+'% · Rain '+(v.rain??'—')+' mm<br>MSL pressure '+(v.pressure??'—')+' hPa<br><small>Open-Meteo model · forecast hour '+h+' UTC · interpolated grid</small>');
+}
 function updateWeatherOverlay(){
  const h=weatherTimeIndex();$('weatherHourLabel').textContent=h===0?'Now':'+'+h+' h';drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();
- weatherMarkers.forEach(({marker,station},i)=>{const d=weatherData[i];if(!d)return;const v=d.hourly||{},temp=v.temperature_2m?.[h],cloud=v.cloud_cover?.[h],wind=v.wind_speed_10m?.[h],dir=v.wind_direction_10m?.[h];
- let color='#58b7d8',label='';
- if(weatherMapLayer==='temperature'){color=temp<0?'#77a8ed':temp<10?'#69c8d9':temp<20?'#e4c66d':'#e58c58';label=temp+'°'}
- else if(weatherMapLayer==='cloud'){color=cloud>75?'#8b9eae':cloud>40?'#6c9eb5':'#e2c87b';label=cloud+'%'}
- else {color=wind>25?'#e28d6d':wind>12?'#e4c56f':'#68cba5';label=wind+' kt'}
- marker.setIcon(L.divIcon({className:'',html:'<span class="airport-dot" style="background:'+color+';width:14px;height:14px;display:block"></span>',iconSize:[16,16],iconAnchor:[8,8]}));
- marker.setTooltipContent(station[0]+' · '+label);
- if(marker.isPopupOpen())showStationPopup(marker,station);
+ weatherMarkers.forEach(({marker,station})=>{
+  const v=stationWeather(station,h);if(v.wind==null)return;
+  let color='#58b7d8',label='';
+  if(weatherMapLayer==='temperature'){color=v.temperature<0?'#77a8ed':v.temperature<10?'#69c8d9':v.temperature<20?'#e4c66d':'#e58c58';label=v.temperature.toFixed(0)+'°'}
+  else if(weatherMapLayer==='cloud'){color=v.cloud>75?'#8b9eae':v.cloud>40?'#6c9eb5':'#e2c87b';label=v.cloud.toFixed(0)+'%'}
+  else {color=v.wind>25?'#e28d6d':v.wind>12?'#e4c56f':'#68cba5';label=v.wind.toFixed(0)+' kt'}
+  marker.setIcon(L.divIcon({className:'',html:'<span class="airport-dot" style="background:'+color+';width:14px;height:14px;display:block"></span>',iconSize:[16,16],iconAnchor:[8,8]}));
+  marker.setTooltipContent(station[0]+' · '+label);
+  if(marker.isPopupOpen())showStationPopup(marker,station);
  });
  windMarkers.forEach(m=>weatherMap.removeLayer(m));windMarkers=[];
- if(weatherMapLayer==='wind')weatherStations.forEach((st,i)=>{const d=weatherData[i],v=d?.hourly;if(!v)return;const dir=v.wind_direction_10m?.[h],spd=v.wind_speed_10m?.[h];if(dir==null)return;const icon=L.divIcon({className:'',html:'<span class="wind-arrow" style="display:block;transform:rotate('+((dir+180)%360)+'deg)">➤</span>',iconSize:[22,22],iconAnchor:[11,11]});windMarkers.push(L.marker([st[2],st[3]],{icon,interactive:false}).addTo(weatherMap));});
- $('mapLegend').textContent=weatherMapLayer==='wind'?'Wind arrows show forecast flow direction; wind arrows across the map show forecast direction and speed. Airport markers show station conditions.':weatherMapLayer==='temperature'?'Shaded colour field shows forecast 2 m temperature across Europe. Click an airport for exact model values.':weatherMapLayer==='cloud'?'Shaded field shows forecast total cloud cover across Europe. Click an airport for exact model values.':weatherMapLayer==='precipitation'?'Forecast precipitation intensity shading; colour bands are indicative, not a calibrated mm/h legend.':weatherMapLayer==='radar'?'Radar reflectivity mosaic from RainViewer. Coverage varies and radar is not a forecast.':weatherMapLayer==='satellite'?'Satellite imagery base map. Weather model airport markers remain available.':'Street map with European airport weather markers.';
+ if(weatherMapLayer==='wind')weatherStations.forEach(st=>{const v=stationWeather(st,h);if(v.direction==null)return;const icon=L.divIcon({className:'',html:'<span class="wind-arrow" style="display:block;transform:rotate('+((v.direction+180)%360)+'deg)">➤</span>',iconSize:[22,22],iconAnchor:[11,11]});windMarkers.push(L.marker([st[2],st[3]],{icon,interactive:false}).addTo(weatherMap));});
+ $('mapLegend').textContent=weatherMapLayer==='wind'?'Wind arrows show forecast flow direction; airport markers show interpolated model conditions.':weatherMapLayer==='temperature'?'Shaded colour field shows forecast 2 m temperature across Europe. Click an airport for interpolated model values.':weatherMapLayer==='cloud'?'Shaded field shows forecast total cloud cover across Europe. Click an airport for interpolated model values.':weatherMapLayer==='precipitation'?'Forecast precipitation intensity shading; colour bands are indicative, not a calibrated mm/h legend.':weatherMapLayer==='radar'?'Radar reflectivity mosaic from RainViewer. Coverage varies and radar is not a forecast.':weatherMapLayer==='satellite'?'Satellite imagery base map. Weather model airport markers remain available.':'Street map with European airport weather markers.';
 }
 async function loadRadarFrames(){
  try{const r=await fetch('https://api.rainviewer.com/public/weather-maps.json');if(!r.ok)throw new Error('Radar feed unavailable');const d=await r.json();radarFrames=d.radar?.past||[];if(!radarFrames.length)throw new Error('No recent radar frames');const frame=radarFrames[radarFrames.length-1];const url=d.host+frame.path+'/256/{z}/{x}/{y}/2/1_0.png';radarLayer=L.tileLayer(url,{opacity:.62,maxZoom:7,attribution:'Weather radar © RainViewer'});if(weatherMapLayer==='radar'&&weatherMap&&!weatherMap.hasLayer(radarLayer))radarLayer.addTo(weatherMap);$('mapStatus').textContent='Radar frame '+new Date(frame.time*1000).toISOString().slice(11,16)+' UTC · RainViewer';}catch(e){$('mapStatus').textContent='Radar unavailable: '+e.message;}}
