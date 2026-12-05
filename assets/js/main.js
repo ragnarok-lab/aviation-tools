@@ -6,26 +6,17 @@ function buildWeatherGrid(){
  // A 4-degree grid keeps the public forecast request small and reliable; values are interpolated between points.
  gridPoints=[];for(let lat=24;lat<=72;lat+=8)for(let lon=-12;lon<=44;lon+=8)gridPoints.push([lat,lon]);
 }
-function positionWeatherCanvas(){
- if(!weatherCanvas||!weatherMap)return;
- const bounds=weatherMap.getPixelBounds();
- weatherCanvas.style.left=bounds.min.x+'px';
- weatherCanvas.style.top=bounds.min.y+'px';
-}
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
- // Keep the animation in a Leaflet pane above tiles but below markers and popups.
- if(!weatherMap.getPane('weatherAnimationPane')){
-  const pane=weatherMap.createPane('weatherAnimationPane');
-  pane.style.zIndex='450';
-  pane.style.pointerEvents='none';
- }
+ // A direct map-container overlay at z-index 450 sits above tiles (400)
+ // but below airport markers (600) and popups (700).
+ const container=weatherMap.getContainer();
+ if(getComputedStyle(container).position==='static')container.style.position='relative';
  weatherCanvas=document.createElement('canvas');weatherCanvas.className='weather-field-canvas';
- Object.assign(weatherCanvas.style,{position:'absolute',left:'0',top:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'1'});
- weatherMap.getPane('weatherAnimationPane').appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
- const redraw=()=>{positionWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind'&&gridWeather.length)startWindAnimation()};
- weatherMap.on('moveend zoomend resize',redraw);window.addEventListener('resize',redraw);
- positionWeatherCanvas();resizeWeatherCanvas();
+ Object.assign(weatherCanvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none',zIndex:'450'});
+ container.appendChild(weatherCanvas);weatherCtx=weatherCanvas.getContext('2d',{alpha:true});
+ const redraw=()=>{resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind'&&gridWeather.length)startWindAnimation()};
+ weatherMap.on('moveend zoomend resize',redraw);window.addEventListener('resize',redraw);resizeWeatherCanvas();
 }
 function resizeWeatherCanvas(){
  if(!weatherCanvas||!weatherMap)return;const s=weatherMap.getSize(),dpr=Math.min(devicePixelRatio||1,2);
@@ -45,7 +36,7 @@ function drawWeatherField(){
  if(weatherMapLayer==='wind'||!['temperature','cloud','precipitation'].includes(weatherMapLayer)){weatherCtx.clearRect(0,0,w,hh);return}
  const step=5,cols=Math.ceil(w/step),rows=Math.ceil(hh/step),img=weatherCtx.createImageData(cols,rows),data=img.data;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const bounds=weatherMap.getPixelBounds(),ll=weatherMap.layerPointToLatLng([bounds.min.x+x*step+step/2,bounds.min.y+y*step+step/2]);let v=null;
+  const ll=weatherMap.containerPointToLatLng([x*step+step/2,y*step+step/2]);let v=null;
   const key=weatherMapLayer==='temperature'?'temperature_2m':weatherMapLayer==='cloud'?'cloud_cover':'precipitation';
   v=getGridValue(ll.lat,ll.lng,key,h);if(v==null)continue;let c;
   if(key==='temperature_2m')c=v<0?[70,110,220,110]:v<8?[55,170,220,110]:v<16?[70,190,135,110]:v<24?[235,190,65,120]:[225,85,65,130];
@@ -67,7 +58,7 @@ function resetWindParticles(){
  windParticles.forEach(p=>{p.trail=Array.from({length:10},()=>({x:p.x,y:p.y}))});
 }
 function windVectorAt(x,y,h){
- const bounds=weatherMap.getPixelBounds();const ll=weatherMap.layerPointToLatLng([x+bounds.min.x,y+bounds.min.y]);
+ const ll=weatherMap.containerPointToLatLng([x,y]);
  const speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h);
  const direction=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
  if(speed==null||direction==null)return null;
