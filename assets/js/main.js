@@ -22,7 +22,7 @@ async function loadEuropeanWeather(){
  const status=$('mapStatus');try{
   const lat=weatherStations.map(x=>x[2]).join(','),lon=weatherStations.map(x=>x[3]).join(',');
   const vars='temperature_2m,relative_humidity_2m,dew_point_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m';
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current='+vars+'&hourly='+vars+'&forecast_days=2&timezone=UTC&wind_speed_unit=kn';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current='+vars+'&hourly='+vars+'&forecast_days=2&forecast_hours=25&timezone=UTC&wind_speed_unit=kn';
   const response=await fetch(url);if(!response.ok)throw new Error('Weather forecast service returned '+response.status);
   const payload=await response.json();weatherData=Array.isArray(payload)?payload:[payload];updateWeatherOverlay();
   const stamp=weatherData[0]?.current?.time||'';
