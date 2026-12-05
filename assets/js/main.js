@@ -132,9 +132,11 @@ function initWeatherMap(){
  weatherMap=L.map('weatherMap',{zoomControl:true}).setView([49.2,15.2],4);
  streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(weatherMap);
  satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imagery © Esri'});
- const majorAirports=new Set('EGLL LFPG EDDF EHAM LEMD LEBL LIRF LTFM LTBA LGAV LGTS EIDW LPPT LPPR LSZH LSZH LOWW ESSA EKCH ENGM EPWA LKPR LROP LBSF LWSK LYBE LTAI LCLK LMML'.split(' '));
- const regionalAirports=new Set('EGKK EGCC EGSS EGBB EGPH EGPF EGNM EGNT EGPD EGGD EGGP EGGW EGNX EHAM EBBR EBCI EDDB EDDM EDDL EDDH EDDK EDDV EDDP EDDS EDDW EDDN EDDC EDDP EDDP EDDP EFHK EETN EVRA EYVI LCLK LCPH LGIR LGKR LGSA LGSR LGMK LGMT LGPA LGPZ LGRX LGSK LGSM LGBL LGAL LBSF LBWN LBBG LTAI LTBS LTFE LTBJ LTFJ LTAC LTAN LTBR LTBH LTDB LTFC LTFD LTFG LZIB LZKZ LQSA LQMO LQTZ LYPG LYTV LWOH'.split(' '));
- weatherStations.forEach(st=>{const tier=majorAirports.has(st[0])?'large':regionalAirports.has(st[0])?'medium':'small';const size=tier==='large'?12:tier==='medium'?9:6;const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot airport-dot--'+tier+'"></span>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.bindTooltip(st[0]);m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
+ const majorAirports=new Set('EGLL LFPG EDDF EHAM LEMD LEBL LIRF LTFM LTBA LGAV LGTS EIDW LPPT LPPR LSZH LOWW ESSA EKCH ENGM EPWA LKPR LROP LBSF LWSK LYBE LTAI LCLK LMML'.split(' '));
+ const regionalAirports=new Set('EGKK EGCC EGSS EGBB EGPH EGPF EGNM EGNT EGPD EGGD EGGP EGGW EGNX EBBR EBCI EDDB EDDM EDDL EDDH EDDK EDDV EDDP EDDS EDDW EDDN EDDC EFHK EETN EVRA EYVI LCPH LGIR LGKR LGSA LGSR LGMK LGMT LGPA LGPZ LGRX LGSK LGSM LGBL LGAL LBWN LBBG LTBS LTFE LTBJ LTFJ LTAC LTAN LTBR LTBH LTDB LTFC LTFD LTFG LZIB LZKZ LQSA LQMO LQTZ LYPG LYTV LWOH ENBR ENVA ENZV ENBO ESNZ ESGG ESMS'.split(' '));
+ function airportTier(code){return majorAirports.has(code)?'large':regionalAirports.has(code)?'medium':'small'}
+ function airportGraphicSize(code){return airportTier(code)==='large'?22:airportTier(code)==='medium'?15:10}
+ weatherStations.forEach(st=>{const tier=airportTier(st[0]);const size=tier==='large'?12:tier==='medium'?9:6;const m=L.marker([st[2],st[3]],{icon:L.divIcon({className:'',html:'<span class="airport-dot airport-dot--'+tier+'"></span>',iconSize:[size,size],iconAnchor:[size/2,size/2]})}).addTo(weatherMap);m.bindPopup('<b>'+st[0]+' · '+st[1]+'</b><br>Loading forecast…');m.bindTooltip(st[0]);m.on('click',()=>showStationPopup(m,st));weatherMarkers.push({marker:m,station:st})});
  $('weatherMap').style.background='#d8e2e8';
  loadRadarFrames();loadWeatherGrid();
 }
@@ -161,12 +163,12 @@ function updateWeatherOverlay(){
   if(weatherMapLayer==='temperature'){color=v.temperature<0?'#77a8ed':v.temperature<10?'#69c8d9':v.temperature<20?'#e4c66d':'#e58c58';label=v.temperature.toFixed(0)+'°'}
   else if(weatherMapLayer==='cloud'){color=v.cloud>75?'#8b9eae':v.cloud>40?'#6c9eb5':'#e2c87b';label=v.cloud.toFixed(0)+'%'}
   else {color=v.wind>25?'#e28d6d':v.wind>12?'#e4c56f':'#68cba5';label=v.wind.toFixed(0)+' kt'}
-  marker.setIcon(L.divIcon({className:'',html:'<span class="airport-dot" style="background:'+color+';width:14px;height:14px;display:block"></span>',iconSize:[16,16],iconAnchor:[8,8]}));
+  const dotSize=airportTier(station[0])==='large'?12:airportTier(station[0])==='medium'?9:6;const markerBox=dotSize+4;marker.setIcon(L.divIcon({className:'',html:'<span class="airport-dot airport-dot--'+airportTier(station[0])+'" style="background:'+color+';width:'+dotSize+'px;height:'+dotSize+'px;display:block"></span>',iconSize:[markerBox,markerBox],iconAnchor:[markerBox/2,markerBox/2]}));
   marker.setTooltipContent(station[0]+' · '+label);
   if(marker.isPopupOpen())showStationPopup(marker,station);
  });
  windMarkers.forEach(m=>weatherMap.removeLayer(m));windMarkers=[];
- if(weatherMapLayer==='wind')weatherStations.forEach(st=>{const v=stationWeather(st,h);if(v.direction==null)return;const icon=L.divIcon({className:'',html:'<span class="wind-arrow" style="display:block;transform:rotate('+((v.direction+180)%360)+'deg)">➤</span>',iconSize:[22,22],iconAnchor:[11,11]});windMarkers.push(L.marker([st[2],st[3]],{icon,interactive:false}).addTo(weatherMap));});
+ if(weatherMapLayer==='wind')weatherStations.forEach(st=>{const v=stationWeather(st,h);if(v.direction==null)return;const size=airportGraphicSize(st[0]);const icon=L.divIcon({className:'',html:'<span class="wind-arrow" style="display:block;font-size:'+size+'px;line-height:'+size+'px;transform:rotate('+((v.direction+180)%360)+'deg)">➤</span>',iconSize:[size,size],iconAnchor:[size/2,size/2]});windMarkers.push(L.marker([st[2],st[3]],{icon,interactive:false}).addTo(weatherMap));});
  $('mapLegend').textContent=weatherMapLayer==='wind'?'Wind arrows show forecast flow direction; airport markers show interpolated model conditions.':weatherMapLayer==='temperature'?'Shaded colour field shows forecast 2 m temperature across Europe. Click an airport for interpolated model values.':weatherMapLayer==='cloud'?'Shaded field shows forecast total cloud cover across Europe. Click an airport for interpolated model values.':weatherMapLayer==='precipitation'?'Forecast precipitation intensity shading; colour bands are indicative, not a calibrated mm/h legend.':weatherMapLayer==='radar'?'Radar reflectivity mosaic from RainViewer. Coverage varies and radar is not a forecast.':weatherMapLayer==='satellite'?'Satellite imagery base map. Weather model airport markers remain available.':'Street map with European airport weather markers.';
 }
 async function loadRadarFrames(){
