@@ -205,7 +205,7 @@ function renderNotams(){
 $('notamSearch').onclick=renderNotams;
 $('notamClear').onclick=()=>{$('notamQuery').value='';$('notamValidity').value='all';renderNotams()};
 $('notamQuery').addEventListener('keydown',e=>{if(e.key==='Enter')renderNotams()});
-$('notamAirportLinks').innerHTML=notamAirports.map(a=>'<a href="'+a.url+'" target="_blank" rel="noopener"><strong>'+a.icao+'</strong><span>'+a.name+' · '+a.country+'</span><b>'+a.active+' active in source ↗</b></a>').join('');
+$('notamAirportLinks').innerHTML=notamAirports.map(a=>'<a href="'+a.url+'" target="_blank" rel="noopener"><strong>'+a.icao+'</strong><span>'+a.name+' · '+a.country+'</span><b>'+(a.active==null?'Open NOTAMs ↗':a.active+' active in source ↗')+'</b></a>').join('');
 renderNotams();
 
 async function weather(type,icao){const r=await fetch('/api/weather?type='+type+'&icao='+encodeURIComponent(icao));const j=await r.json();if(!r.ok)throw new Error(j.error||'Weather request failed');return j}
