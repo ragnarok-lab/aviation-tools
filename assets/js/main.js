@@ -118,7 +118,7 @@ async function loadWeatherGrid(){
  try{
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Date.now()-cached.savedAt<15*60*1000&&Array.isArray(cached.data)&&cached.data.length===gridPoints.length){gridWeather=cached.data;ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();if(weatherMapLayer==='wind')startWindAnimation();if(status)status.textContent='Weather graphics loaded · cached forecast';return}}catch(_){}
   if(status)status.textContent='Loading forecast from AeroDesk weather cache…';
-  const response=await fetch('/api/weather',{headers:{Accept:'application/json'},cache:'no-store'});
+  const response=await fetch('/api/forecast',{headers:{Accept:'application/json'},cache:'no-store'});
   if(!response.ok){let detail='HTTP '+response.status;try{const err=await response.json();if(err.error)detail=err.error}catch(_){}throw new Error(detail)}
   const items=await response.json();
   if(!Array.isArray(items)||items.length!==gridPoints.length)throw new Error('Weather service returned an unexpected grid ('+(Array.isArray(items)?items.length:0)+' of '+gridPoints.length+')');
