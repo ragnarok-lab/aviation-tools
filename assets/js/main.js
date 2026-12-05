@@ -45,7 +45,7 @@ function drawWeatherField(){
  if(weatherMapLayer==='wind'||!['temperature','cloud','precipitation'].includes(weatherMapLayer)){weatherCtx.clearRect(0,0,w,hh);return}
  const step=5,cols=Math.ceil(w/step),rows=Math.ceil(hh/step),img=weatherCtx.createImageData(cols,rows),data=img.data;
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const ll=weatherMap.containerPointToLatLng([x*step+step/2,y*step+step/2]);let v=null;
+  const bounds=weatherMap.getPixelBounds(),ll=weatherMap.layerPointToLatLng([bounds.min.x+x*step+step/2,bounds.min.y+y*step+step/2]);let v=null;
   const key=weatherMapLayer==='temperature'?'temperature_2m':weatherMapLayer==='cloud'?'cloud_cover':'precipitation';
   v=getGridValue(ll.lat,ll.lng,key,h);if(v==null)continue;let c;
   if(key==='temperature_2m')c=v<0?[70,110,220,110]:v<8?[55,170,220,110]:v<16?[70,190,135,110]:v<24?[235,190,65,120]:[225,85,65,130];
@@ -67,7 +67,7 @@ function resetWindParticles(){
  windParticles.forEach(p=>{p.trail=Array.from({length:10},()=>({x:p.x,y:p.y}))});
 }
 function windVectorAt(x,y,h){
- const ll=weatherMap.containerPointToLatLng([x,y]);
+ const bounds=weatherMap.getPixelBounds();const ll=weatherMap.layerPointToLatLng([x+bounds.min.x,y+bounds.min.y]);
  const speed=getGridValue(ll.lat,ll.lng,'wind_speed_10m',h);
  const direction=getGridValue(ll.lat,ll.lng,'wind_direction_10m',h);
  if(speed==null||direction==null)return null;
