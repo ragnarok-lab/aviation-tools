@@ -58,6 +58,7 @@ function setWeatherMapLayer(layer){
 }
 document.querySelectorAll('[data-map-layer]').forEach(b=>b.addEventListener('click',()=>setWeatherMapLayer(b.dataset.mapLayer)));
 route();
+window.addEventListener('load',()=>{if(location.hash==='#weather'){if(!window.L){$('mapStatus').textContent='Map library failed to load. Refresh the page or check CDN access.';return}initWeatherMap();setTimeout(()=>weatherMap?.invalidateSize(),250)}});
 $('weatherHour')?.addEventListener('input',updateWeatherOverlay);
 
 $('notamSearch').onclick=()=>{$('notamResult').textContent='No live NOTAM provider is configured. No NOTAM data has been retrieved.'};
