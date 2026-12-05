@@ -5,7 +5,8 @@ const weatherStations=[
 let weatherMap=null,weatherMarkers=[],windMarkers=[],radarLayer=null,satelliteLayer=null,streetLayer=null,weatherData=[],weatherMapLayer='wind',radarFrames=[];
 let gridWeather=[],gridPoints=[],weatherCanvas=null,weatherCtx=null;
 function buildWeatherGrid(){
- gridPoints=[];for(let lat=28;lat<=64;lat+=2)for(let lon=-12;lon<=36;lon+=2)gridPoints.push([lat,lon]);
+ // A 4-degree grid keeps the public forecast request small and reliable; values are interpolated between points.
+ gridPoints=[];for(let lat=28;lat<=64;lat+=4)for(let lon=-12;lon<=36;lon+=4)gridPoints.push([lat,lon]);
 }
 function ensureWeatherCanvas(){
  if(weatherCanvas||!weatherMap)return;
@@ -19,8 +20,8 @@ function resizeWeatherCanvas(){
  weatherCanvas.width=Math.round(s.x*dpr);weatherCanvas.height=Math.round(s.y*dpr);weatherCanvas.style.width=s.x+'px';weatherCanvas.style.height=s.y+'px';weatherCtx.setTransform(dpr,0,0,dpr,0,0);
 }
 function getGridValue(lat,lon,key,h){
- const fy=(lat-28)/2,fx=(lon+12)/2,y0=Math.floor(fy),x0=Math.floor(fx),y1=y0+1,x1=x0+1;
- if(y0<0||x0<0||y1>18||x1>24)return null;
+ const fy=(lat-28)/4,fx=(lon+12)/4,y0=Math.floor(fy),x0=Math.floor(fx),y1=y0+1,x1=x0+1;
+ if(y0<0||x0<0||y1>8||x1>12)return null;
  const at=(y,x)=>gridWeather[y*25+x]?.values?.[key]?.[h],q00=at(y0,x0),q10=at(y0,x1),q01=at(y1,x0),q11=at(y1,x1);
  if([q00,q10,q01,q11].some(v=>v==null))return null;const tx=fx-x0,ty=fy-y0;
  return q00*(1-tx)*(1-ty)+q10*tx*(1-ty)+q01*(1-tx)*ty+q11*tx*ty;
@@ -112,30 +113,49 @@ function startWindAnimation(){
 }
 async function loadWeatherGrid(){
  buildWeatherGrid();
- const vars='temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m';
- const batches=[];for(let i=0;i<gridPoints.length;i+=40)batches.push(gridPoints.slice(i,i+40));
- const collected=[];
+ const cacheKey='aerodesk-weather-grid-v2',cacheMaxAge=30*60*1000;
+ const status=$('mapStatus');
  try{
-  for(const batch of batches){
-   const lat=batch.map(p=>p[0]).join(','),lon=batch.map(p=>p[1]).join(',');
-   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=2&timezone=UTC&wind_speed_unit=kn';
+  // Reuse a recent successful grid so each visit does not hit the public API again.
+  try{
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+   if(cached&&Date.now()-cached.savedAt<cacheMaxAge&&Array.isArray(cached.data)&&cached.data.length===gridPoints.length){
+    gridWeather=cached.data;ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();
+    if(weatherMapLayer==='wind')startWindAnimation();
+    if(status)status.textContent='Weather graphics loaded · cached forecast · refreshes every 30 min';
+    return;
+   }
+  }catch(_){}
+  const vars='temperature_2m,cloud_cover,precipitation,wind_speed_10m,wind_direction_10m';
+  const batches=[];for(let i=0;i<gridPoints.length;i+=25)batches.push(gridPoints.slice(i,i+25));
+  const collected=[];
+  for(let bi=0;bi<batches.length;bi++){
+   const batch=batches[bi],lat=batch.map(p=>p[0]).join(','),lon=batch.map(p=>p[1]).join(',');
+   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&hourly='+vars+'&forecast_days=1&timezone=UTC&wind_speed_unit=kn';
    let response=null,lastError=null;
-   for(let attempt=0;attempt<3;attempt++){
-    try{response=await fetch(url);if(response.ok)break;lastError=new Error('Forecast service HTTP '+response.status);}
-    catch(err){lastError=err;}
-    await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+   for(let attempt=0;attempt<4;attempt++){
+    try{
+     response=await fetch(url);
+     if(response.ok)break;
+     lastError=new Error('Forecast service HTTP '+response.status);
+     if(response.status!==429&&response.status<500)break;
+    }catch(err){lastError=err;}
+    await new Promise(resolve=>setTimeout(resolve,[1500,3500,7000,12000][attempt]));
    }
    if(!response||!response.ok)throw lastError||new Error('Forecast request failed');
    const payload=await response.json(),items=Array.isArray(payload)?payload:[payload];
    if(items.length!==batch.length)throw new Error('Forecast grid returned '+items.length+' of '+batch.length+' requested points');
    collected.push(...items);
+   if(bi<batches.length-1)await new Promise(resolve=>setTimeout(resolve,900));
   }
   gridWeather=collected.map((d,i)=>({lat:gridPoints[i][0],lon:gridPoints[i][1],values:d.hourly||{}}));
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),data:gridWeather}));}catch(_){}
   ensureWeatherCanvas();resizeWeatherCanvas();drawWeatherField();
   if(weatherMapLayer==='wind')startWindAnimation();
-  const status=$('mapStatus');if(status)status.textContent='Weather graphics loaded · '+gridWeather.length+' forecast grid points · Open-Meteo';
+  if(status)status.textContent='Weather graphics loaded · '+gridWeather.length+' forecast grid points · Open-Meteo';
  }catch(e){
-  gridWeather=[];const status=$('mapStatus');if(status)status.textContent='Weather graphics could not load: '+(e?.message||'Unknown forecast error');
+  // Keep the map usable and retry automatically on the next visit instead of blanking the canvas.
+  gridWeather=[];if(status)status.textContent='Weather graphics unavailable right now ('+(e?.message||'forecast service error')+'). Please retry shortly.';
  }
 }
 function initWeatherMap(){
