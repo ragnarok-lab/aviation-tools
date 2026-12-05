@@ -142,11 +142,6 @@ function initWeatherMap(){
  loadRadarFrames();loadWeatherGrid();
 }
 function weatherTimeIndex(){return Math.max(0,Math.min(24,Number($('weatherHour')?.value||0)))}
-function showStationPopup(marker,st){
- const ix=weatherStations.findIndex(x=>x[0]===st[0]),d=weatherData[ix];if(!d){marker.setPopupContent('<b>'+st[0]+'</b><br>Forecast data unavailable.');return}
- const h=weatherTimeIndex(),hourly=d.hourly||{},at=k=>hourly[k]?.[h]??'—';
- marker.setPopupContent('<b>'+st[0]+' · '+st[1]+'</b><br><span class="weather-value">'+at('temperature_2m')+' °C</span> · Wind '+at('wind_speed_10m')+' km/h<br>Direction '+at('wind_direction_10m')+'° · Gust '+at('wind_gusts_10m')+' km/h<br>Cloud '+at('cloud_cover')+'% · Rain '+at('precipitation')+' mm<br>MSL pressure '+at('pressure_msl')+' hPa<br><small>Open-Meteo model · '+(hourly.time?.[h]||'')+' UTC</small>');
-}
 function stationWeather(st,h){
  const value=key=>getGridValue(st[2],st[3],key,h);
  return {temperature:value('temperature_2m'),cloud:value('cloud_cover'),wind:value('wind_speed_10m'),direction:value('wind_direction_10m'),gust:value('wind_gusts_10m'),rain:value('precipitation'),pressure:value('pressure_msl')};
