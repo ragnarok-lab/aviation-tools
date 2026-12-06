@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=weather-popup-opaque-top-v3">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="assets/js/main.js?v=notam-21-airports-20261205" defer></script>
+<script src="assets/js/main.js?v=notam-14-major-20261206" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -35,7 +35,7 @@
 
 <section id="notams" class="page">
 <div class="page-head"><div class="eyebrow dark">AERONAUTICAL INFORMATION</div><h1>European NOTAM Library</h1><p>Open the airport source pages for current NOTAMs. AeroDesk does not publish an unverified local snapshot.</p></div>
-<div class="notice warning"><b>Informational snapshot · Not for operational use</b><p>AeroDesk currently contains a small sample snapshot of 5 notices from major European airports, collected from third-party informational listings. This is not a complete airport briefing or an official AIS feed. Check the linked source and confirm through the relevant national AIS/NOTAM office before any operational use.</p><a href="https://notac.aero/notams/" target="_blank" rel="noopener">Open NOTAC live NOTAM search ↗</a></div>
+<div class="notice warning"><b>Informational snapshot · Not for operational use</b><p>AeroDesk currently contains 14 selected active NOTAM records from 14 of the 21 major-airport snapshot entries. This is a curated informational snapshot, not a complete airport briefing or an official AIS feed. Seven major-airport entries were not refreshed because their source page was unavailable, stale, or the previous notice had expired. Per-airport counts show only active records included in this snapshot, not each airport's full NOTAM total. Check the linked source and confirm through the relevant national AIS/NOTAM office before any operational use.</p><a href="https://notac.aero/notams/" target="_blank" rel="noopener">Open NOTAC live NOTAM search ↗</a></div>
 <div class="panel"><div class="notam-summary"><div><span class="eyebrow dark">COLLECTION STATUS</span><strong id="notamTotal">—</strong><small>Locally cached NOTAM records</small></div><div><span class="eyebrow dark">AIRPORTS</span><strong id="notamAirportTotal">—</strong><small>Airport source links</small></div><div><span class="eyebrow dark">LOCAL SNAPSHOT STATUS</span><strong id="notamUpdated">—</strong><small>AeroDesk cache status</small></div></div>
 <div class="form-grid"><label>Search airport / ICAO / IATA / NOTAM / keyword<input id="notamQuery" placeholder="e.g. LGSA, CHQ, runway, taxiway"></label><label>Notice status<select id="notamValidity"><option value="all">All local records</option><option value="active">Active only</option></select></label></div><div class="button-row"><button class="btn primary" id="notamSearch">Search snapshot</button><button class="btn secondary" id="notamClear">Clear</button></div><div id="notamResult" class="notam-results" aria-live="polite"></div></div>
 <div class="panel"><h2>Airport source pages</h2><p class="muted">Open the source page for current notices at each airport. These are external source links; availability and coverage depend on the source provider.</p><div id="notamAirportLinks" class="notam-airport-links"></div></div>
