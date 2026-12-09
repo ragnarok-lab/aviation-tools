@@ -101,10 +101,10 @@
 <div class="panel">
  <div class="delay-section-head"><div><span class="eyebrow dark">FLIGHT TURNAROUND</span><h2>Departure time calculation</h2></div><span class="subtle">ALL TIMES UTC</span></div>
  <div class="form-grid three">
-  <label>STA — Scheduled Time of Arrival<input id="delaySTA" type="datetime-local"></label>
-  <label>OBL — Actual On-Block<input id="delayOBL" type="datetime-local"></label>
-  <label>STD — Scheduled Time of Departure<input id="delaySTD" type="datetime-local"></label>
-  <label>ATD — Actual Time of Departure<input id="delayATD" type="datetime-local"></label>
+  <label>STA — Scheduled Time of Arrival<input id="delaySTA" type="time"></label>
+  <label>OBL — Actual On-Block<input id="delayOBL" type="time"></label>
+  <label>STD — Scheduled Time of Departure<input id="delaySTD" type="time"></label>
+  <label>ATD — Actual Time of Departure<input id="delayATD" type="time"></label>
   <label>Minimum Ground Time (minutes)<input id="delayMGT" type="number" min="0" step="1" placeholder="e.g. 40"></label>
  </div>
  <div class="button-row"><button class="btn primary" id="calculateDelay">Calculate ETD</button><button class="btn secondary" id="clearDelay">Clear all fields</button></div>
