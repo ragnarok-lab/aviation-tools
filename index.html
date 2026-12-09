@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=delay-calculator-v2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="assets/js/main.js?v=adc-turnaround-delay-v1" defer></script>
+<script src="assets/js/main.js?v=hhmm-aviation-time-v1" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -101,11 +101,11 @@
 <div class="panel">
  <div class="delay-section-head"><div><span class="eyebrow dark">FLIGHT TURNAROUND</span><h2>Departure time calculation</h2></div><span class="subtle">ALL TIMES UTC</span></div>
  <div class="form-grid three">
-  <label>STA — Scheduled Time of Arrival<input id="delaySTA" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" autocomplete="off"></label>
-  <label>OBL — Actual On-Block<input id="delayOBL" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" autocomplete="off"></label>
-  <label>STD — Scheduled Time of Departure<input id="delaySTD" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" autocomplete="off"></label>
-  <label>ATD — Actual Time of Departure<input id="delayATD" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" autocomplete="off"></label>
-  <label>ADC — Actual Doors Closed<input id="delayADC" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HH:MM" autocomplete="off"></label>
+  <label>STA — Scheduled Time of Arrival<input id="delaySTA" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HHMM" autocomplete="off"></label>
+  <label>OBL — Actual On-Block<input id="delayOBL" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HHMM" autocomplete="off"></label>
+  <label>STD — Scheduled Time of Departure<input id="delaySTD" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HHMM" autocomplete="off"></label>
+  <label>ATD — Actual Time of Departure<input id="delayATD" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HHMM" autocomplete="off"></label>
+  <label>ADC — Actual Doors Closed<input id="delayADC" type="text" inputmode="numeric" maxlength="5" pattern="[0-2][0-9]:[0-5][0-9]" placeholder="HHMM" autocomplete="off"></label>
   <label>Minimum Ground Time (minutes)<input id="delayMGT" type="number" min="0" step="1" placeholder="e.g. 35"></label>
  </div>
  <div class="button-row"><button class="btn primary" id="calculateDelay">Calculate delay</button><button class="btn secondary" id="clearDelay">Clear all fields</button></div>
