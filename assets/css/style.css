@@ -73,3 +73,27 @@
 .cargo-note,.cargo-unverified{margin:10px 0 7px;color:#b4c8d4;font-size:10px;line-height:1.55}
 .cargo-source{display:inline-block;margin-top:3px;color:#78cde8;font-size:10px;text-decoration:underline}
 @media(max-width:700px){.cargo-compartments{grid-template-columns:1fr}}
+
+/* Detailed flight delay calculator */
+.delay-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.delay-section-head h2{font:700 17px Manrope;margin:6px 0 0}
+.form-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.delay-output .panel{margin-top:16px}
+.delay-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.delay-kpi{background:#0e2334;border:1px solid #274155;border-radius:10px;padding:18px}
+.delay-kpi small,.delay-detail-grid small,.delay-remarks small{display:block;color:#86a5b8;font-size:8px;font-weight:700;letter-spacing:1.2px}
+.delay-kpi strong{display:block;font:800 30px Manrope;color:var(--cyan);margin:10px 0 4px}
+.delay-kpi span{font-size:10px;color:var(--muted)}
+.delay-report-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.delay-report-head h2{font:700 20px Manrope;margin:7px 0}
+.delay-status{background:#153b43;border:1px solid #28645e;color:#8ce0c1;border-radius:20px;padding:8px 12px;font-size:9px;font-weight:700;letter-spacing:.6px}
+.delay-table td:first-child small{display:block;color:#8199a9;font-size:9px;margin-top:4px}
+.delay-table td:last-child{font:700 13px Manrope;white-space:nowrap}
+.delay-positive{color:#f0b879!important}.delay-negative{color:#82d8b7!important}.delay-neutral{color:#c4d5df!important}
+.delay-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.delay-detail-grid b{display:block;color:#e3edf3;font-size:12px;margin-top:7px;overflow-wrap:anywhere}
+.delay-remarks{margin-top:18px;padding:14px;background:#0a1c2a;border:1px solid #263f52;border-radius:7px}
+.delay-remarks p{white-space:pre-wrap;color:#c3d2dc;font-size:11px;line-height:1.7;margin:8px 0 0}
+.delay-footnote{font-size:9px;line-height:1.7;color:#8199a9;margin-top:18px}
+@media(max-width:900px){.form-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.form-grid.four{grid-template-columns:1fr}.delay-summary-grid{grid-template-columns:1fr}.delay-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.delay-report-head{align-items:flex-start;flex-direction:column}.delay-section-head{align-items:flex-start;flex-direction:column}}
