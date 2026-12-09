@@ -335,7 +335,6 @@ $('calculateDelay').onclick=()=>{
  const sta=delayUtc('delaySTA'),obl=delayUtc('delayOBL'),std=delayUtc('delaySTD'),atd=delayUtc('delayATD'),mgtRaw=$('delayMGT').value,mgt=mgtRaw===''?null:Number(mgtRaw);
  if(sta===null||obl===null||std===null||mgt===null){$('delayOutput').innerHTML='<div class="panel"><div class="notice warning"><b>Missing required information</b><p>Enter STA, OBL, STD and minimum ground time. ATD is optional until the aircraft has departed.</p></div></div>';return}
  if(!Number.isInteger(mgt)||mgt<0){$('delayOutput').innerHTML='<div class="panel"><div class="notice warning"><b>Invalid minimum ground time</b><p>Enter a whole number of minutes, zero or greater.</p></div></div>';return}
- if(obl<sta){$('delayOutput').innerHTML='<div class="panel"><div class="notice warning"><b>Check arrival timestamps</b><p>OBL is earlier than STA. Confirm the dates, especially if the flight crossed midnight.</p></div></div>';return}
  const ready=obl+mgt*60000, etd=Math.max(std,ready), inboundDelay=Math.max(0,Math.round((obl-sta)/60000)), estimatedDelay=Math.max(0,Math.round((etd-std)/60000)), actualVsSchedule=atd===null?null:Math.round((atd-std)/60000), actualVsEtd=atd===null?null:Math.round((atd-etd)/60000);
  const delayed=ready>std;
  const status=delayed?'ETD BASED ON OBL + MINIMUM GROUND TIME':'SCHEDULED DEPARTURE MAINTAINED';
