@@ -329,7 +329,7 @@ $('buildBrief').onclick=async()=>{if(!briefAirports.length){$('briefStatus').tex
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const delayFields=['delayFlight','delayFrom','delayTo','delayAircraft','delayRegistration','delayInbound','delaySobt','delayAobt','delayStot','delayAtot','delaySldt','delayAldt','delaySibt','delayAibt','delaySBoard','delayABoard','delaySBoardEnd','delayABoardEnd','delaySDoors','delayADoors','delaySReady','delayAReady','delayCategory','delayCode','delayPrimaryMinutes','delaySecondaryCode','delaySecondaryMinutes','delayReactionaryMinutes','delayRemarks'];
 const delayEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function delayUtc(id){const v=$(id).value;if(!v)return null;const m=v.match(/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]):null}
+function delayUtc(id){const v=$(id).value;if(!v)return null;const m=v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]):null}
 function delayDiff(later,earlier){return later===null||earlier===null?null:Math.round((later-earlier)/60000)}
 function delayFmt(n){if(n===null)return'—';const sign=n>0?'+':'';const abs=Math.abs(n);const h=Math.floor(abs/60),m=abs%60;return sign+(h?h+'h ':'')+m+'m'}
 function delayMetric(label,value,detail=''){return {label,value,detail}}
