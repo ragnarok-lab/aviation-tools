@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=delay-calculator-v2">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="assets/js/main.js?v=delay-calculator-detail-v2" defer></script>
+<script src="assets/js/main.js?v=flight-delay-calculator-v3" defer></script>
 </head>
 <body>
 <header class="topbar">
@@ -97,7 +97,7 @@
 
 <section id="delay" class="page">
 <div class="page-head"><div class="eyebrow dark">GROUND OPERATIONS · TIME ANALYSIS</div><h1>Flight Delay Calculator</h1><p>Compare scheduled and actual milestones, isolate where time was lost, and prepare a delay summary.</p></div>
-<div class="notice"><b>UTC entry</b><p>Enter STA, OBL, STD and ATD in UTC. If the inbound aircraft is delayed, the estimated departure time (ETD) is calculated from actual on-block time plus minimum ground time, but never earlier than STD.</p></div>
+<div class="notice"><b>UTC entry</b><p>Enter STA, OBL, STD and ATD as UTC times. The calculator reports inbound arrival delay and estimated or actual departure delay in minutes. Enter minimum ground time only when the inbound flight is delayed.</p></div>
 <div class="panel">
  <div class="delay-section-head"><div><span class="eyebrow dark">FLIGHT TURNAROUND</span><h2>Departure time calculation</h2></div><span class="subtle">ALL TIMES UTC</span></div>
  <div class="form-grid three">
