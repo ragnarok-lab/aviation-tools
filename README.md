@@ -18,7 +18,7 @@ Responsive browser-based aviation tools hub. Static Cloudflare Pages site with a
 - NOTAMs are not live until an authorised provider integration is configured. EAD system-to-system access may require an agreement and credentials. EAD Basic is not an operational source.
 - No Windy-style weather map/radar layers are included in this build.
 - Delay code reference reflects a 2019 public EUROCONTROL document. Check the current controlled manual and local subcodes.
-- Aircraft data is a selected starter set. Verify exact variant data against approved aircraft documentation.
+- Aircraft reference includes 43 commercial jet and turboprop types with expandable summaries of typical role, engine options, range, wingspan, length and seating. Figures are indicative and vary by variant and operator; verify exact data against approved aircraft documentation.
 
 ## Deploy
 Connect the repository to **Cloudflare Pages** (not a static Workers upload). Framework preset: None; build command blank; output directory `.`. Cloudflare Pages detects the `functions/` folder automatically. In the Cloudflare Pages project settings, set the **Deploy command to blank/None** and remove `npx wrangler deploy`; Pages performs the deployment itself and publishes the root static assets together with Pages Functions.
