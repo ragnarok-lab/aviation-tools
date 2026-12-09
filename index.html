@@ -96,8 +96,40 @@
 </section>
 
 <section id="delay" class="page">
-<div class="page-head"><div class="eyebrow dark">TIME CALCULATION</div><h1>Delay Calculator</h1><p>Compare scheduled and actual times. Calculations support UTC and midnight crossover.</p></div>
-<div class="panel narrow"><div class="form-grid"><label>Scheduled time (UTC)<input id="scheduledTime" type="time"></label><label>Actual time (UTC)<input id="actualTime" type="time"></label></div><div class="button-row"><button class="btn primary" id="calculateDelay">Calculate delay</button><button class="btn secondary" id="clearDelay">Clear</button></div><div class="big-result" id="delayResult">—<small>DELAY IN MINUTES</small></div><p class="muted">Positive = late · Negative = early. For times spanning multiple days, select the correct date context before interpreting the result.</p></div>
+<div class="page-head"><div class="eyebrow dark">GROUND OPERATIONS · TIME ANALYSIS</div><h1>Flight Delay Calculator</h1><p>Compare scheduled and actual milestones, isolate where time was lost, and prepare a delay summary.</p></div>
+<div class="notice"><b>UTC entry</b><p>Enter every date and time in UTC. The date is included so overnight flights and delays crossing midnight calculate correctly. This is a planning aid; use the airline's approved operational timestamps for reporting.</p></div>
+<div class="panel">
+ <div class="delay-section-head"><div><span class="eyebrow dark">01 / FLIGHT DETAILS</span><h2>Flight information</h2></div><span class="subtle">OPTIONAL IDENTIFIERS</span></div>
+ <div class="form-grid three">
+  <label>Flight number<input id="delayFlight" placeholder="e.g. AB123"></label>
+  <label>Departure airport<input id="delayFrom" maxlength="4" placeholder="ICAO / IATA"></label>
+  <label>Arrival airport<input id="delayTo" maxlength="4" placeholder="ICAO / IATA"></label>
+ </div>
+ <div class="delay-section-head"><div><span class="eyebrow dark">02 / DEPARTURE MILESTONES</span><h2>Off-block & take-off</h2></div><span class="subtle">SCHEDULED VS ACTUAL · UTC</span></div>
+ <div class="form-grid four">
+  <label>Scheduled off-block (SOBT)<input id="delaySobt" type="datetime-local"></label>
+  <label>Actual off-block (AOBT)<input id="delayAobt" type="datetime-local"></label>
+  <label>Scheduled take-off (STOT)<input id="delayStot" type="datetime-local"></label>
+  <label>Actual take-off (ATOT)<input id="delayAtot" type="datetime-local"></label>
+ </div>
+ <div class="delay-section-head"><div><span class="eyebrow dark">03 / ARRIVAL MILESTONES</span><h2>Landing & on-block</h2></div><span class="subtle">SCHEDULED VS ACTUAL · UTC</span></div>
+ <div class="form-grid four">
+  <label>Scheduled landing (SLDT)<input id="delaySldt" type="datetime-local"></label>
+  <label>Actual landing (ALDT)<input id="delayAldt" type="datetime-local"></label>
+  <label>Scheduled on-block (SIBT)<input id="delaySibt" type="datetime-local"></label>
+  <label>Actual on-block (AIBT)<input id="delayAibt" type="datetime-local"></label>
+ </div>
+ <div class="delay-section-head"><div><span class="eyebrow dark">04 / DELAY ATTRIBUTION</span><h2>Reason & notes</h2></div><span class="subtle">OPTIONAL</span></div>
+ <div class="form-grid">
+  <label>Primary delay category<select id="delayCategory"><option value="">Select category</option><option>Passenger and baggage</option><option>Cargo and mail</option><option>Aircraft and ramp handling</option><option>Technical / aircraft equipment</option><option>Damage / automated equipment</option><option>Flight operations / crew</option><option>Weather</option><option>ATFM / ATC</option><option>Airport / government authorities</option><option>Reactionary / previous flight</option><option>Other</option></select></label>
+  <label>Delay code (IATA)<input id="delayCode" placeholder="e.g. 32 / GL"></label>
+ </div>
+ <label>Operational remarks<textarea id="delayRemarks" rows="3" placeholder="Describe the cause, key events or operational notes…"></textarea></label>
+ <div class="button-row"><button class="btn primary" id="calculateDelay">Calculate breakdown</button><button class="btn secondary" id="clearDelay">Clear all fields</button></div>
+</div>
+<div id="delayOutput" class="delay-output" aria-live="polite">
+ <div class="panel"><div class="empty-state">Enter the scheduled and actual off-block and on-block times, then select Calculate breakdown.</div></div>
+</div>
 </section>
 
 <section id="codes" class="page">
