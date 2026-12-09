@@ -59,3 +59,17 @@
 .aircraft-detail-grid b{font:600 11px/1.45 'DM Sans',sans-serif;color:#e3eff6;overflow-wrap:anywhere}
 .aircraft-detail-grid .aircraft-description{grid-column:1/-1;margin:0;color:#c0d2de;font-size:12px;line-height:1.55}
 @media(max-width:700px){.aircraft-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 13px}.aircraft-details{padding:0 8px}.aircraft-details summary{flex-wrap:wrap}.aircraft-details summary span{font-size:9px}}
+
+
+/* Cargo compartment reference inside aircraft details */
+.aircraft-cargo{margin:4px 0 15px;padding:14px;border:1px solid rgba(112,157,184,.22);border-radius:10px;background:rgba(5,20,34,.55)}
+.aircraft-cargo h4{margin:0 0 10px;color:#8fdcf2;font:800 10px Manrope,sans-serif;letter-spacing:.1em}
+.cargo-basis{margin:0 0 10px;color:#9eb8c8;font-size:10px}
+.cargo-compartments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cargo-compartments>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px;border:1px solid rgba(112,157,184,.14);border-radius:8px;background:rgba(255,255,255,.025)}
+.cargo-compartments small{color:#86a8bb;font:700 9px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.cargo-compartments b{color:#f0f7fb;font:700 13px Manrope,sans-serif;overflow-wrap:anywhere}
+.cargo-compartments span{color:#a9bfcd;font-size:10px;line-height:1.45}
+.cargo-note,.cargo-unverified{margin:10px 0 7px;color:#b4c8d4;font-size:10px;line-height:1.55}
+.cargo-source{display:inline-block;margin-top:3px;color:#78cde8;font-size:10px;text-decoration:underline}
+@media(max-width:700px){.cargo-compartments{grid-template-columns:1fr}}
